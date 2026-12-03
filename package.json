@@ -1,0 +1,46 @@
+{
+  "name": "gestor-penalolen",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "tsx scripts/migrar.ts && next build",
+    "build:solo": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "db:generar": "drizzle-kit generate",
+    "db:migrar": "tsx scripts/migrar.ts",
+    "importar": "tsx scripts/importar.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
+    "jose": "^6.2.19",
+    "leaflet": "^1.9.4",
+    "next": "^15.5.29",
+    "postgres": "^4.2.0",
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9",
+    "react-leaflet": "^5.0.0",
+    "resend": "^6.41.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
