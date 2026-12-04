@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState, useTransition, type MouseEvent, type ReactNode } from "react";
 import { agregarNotaRapida, resumenTarea, type ResumenTarea } from "@/app/acciones/tareas";
 import { formatoFecha, formatoFechaHora } from "@/lib/fechas";
-import { ChipPlazo, InsigniaBarrio, InsigniaImportancia, PuntoTipo } from "../Insignias";
+import { ChipPlazo, InsigniaBarrio, InsigniaImportancia } from "../Insignias";
 import { BotonesEstado } from "./BotonesEstado";
 
 const Contexto = createContext<{ abrir: (id: number) => void } | null>(null);
@@ -115,7 +115,6 @@ function Modal({ id, cerrar }: { id: number; cerrar: () => void }) {
             <div className="flex flex-wrap items-center gap-1.5">
               <InsigniaImportancia importancia={datos.importancia} />
               <ChipPlazo t={datos} />
-              <PuntoTipo nombre={datos.tipoNombre} color={datos.tipoColor} />
               <InsigniaBarrio codigo={datos.barrioCodigo} nombre={datos.barrioNombre} color={datos.barrioColor} />
               {datos.esNudo && <span className="rounded bg-violet-100 px-1.5 text-[11px] font-bold text-violet-800">NUDO</span>}
               {datos.bloqueada && <span className="rounded bg-orange-100 px-1.5 text-[11px] font-bold text-orange-800">BLOQUEADA</span>}

@@ -12,7 +12,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
   return (
     <ProveedorTour esAdmin={esAdmin} ofrecer={u.tour == null}>
       <div className="lg:flex">
-        <aside className="hidden border-t-4 border-acento-500 bg-marca-900 px-3 py-3 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-52 lg:shrink-0 lg:flex-col lg:py-5">
+        <aside className="hidden bg-marca-900 px-3 py-3 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-52 lg:shrink-0 lg:flex-col lg:py-5">
           <Link href="/" className="mb-3 flex items-center gap-3 px-2 text-white lg:mb-5 lg:flex-col lg:items-stretch lg:gap-2">
             <span className="block shrink-0 rounded-lg bg-white px-2 py-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -15,12 +15,11 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
   return (
     <>
       <Encabezado titulo="Tareas" bajada={`${filas.length}${filas.length === 500 ? "+" : ""} resultado(s)`}>
-        <Link href="/tareas/nueva" className="btn-primario">+ Nueva tarea</Link>
+        <Link href="/tareas/nueva" className="btn-nueva">+ Nueva tarea</Link>
       </Encabezado>
       <Suspense>
         <BarraFiltros
           barrios={cat.barrios}
-          tipos={cat.tipos}
           usuarios={cat.usuarios}
           etiquetas={cat.etiquetas}
           ordenes={ORDENES}

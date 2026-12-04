@@ -18,23 +18,30 @@ export default async function Panel() {
   ]);
 
   const cifras = [
-    { n: pendientes, t: "Pendientes en total", c: "text-slate-900", href: "/tareas?estado=pendiente&subtareas=si", ancho: true },
-    { n: vencidas.length, t: "Vencidas", c: "text-rose-600", href: "/tareas?plazo=vencidas&subtareas=si" },
-    { n: porVencer.length, t: `Vencen en ≤ ${DIAS_ALERTA} días`, c: "text-amber-600", href: "/tareas?plazo=por_vencer&subtareas=si" },
-    { n: nuevas.length, t: "Recién ingresadas", c: "text-sky-600", href: "/tareas?plazo=recientes&subtareas=si" },
-    { n: mias.length, t: "Mis tareas abiertas", c: "text-marca-700", href: "/tareas?responsable=yo&subtareas=si" },
+    { n: pendientes, t: "Pendientes en total", corto: "Pendientes", c: "text-slate-900", href: "/tareas?estado=pendiente&subtareas=si" },
+    { n: vencidas.length, t: "Vencidas", corto: "Vencidas", c: "text-rose-600", href: "/tareas?plazo=vencidas&subtareas=si" },
+    { n: porVencer.length, t: `Vencen en ≤ ${DIAS_ALERTA} días`, corto: "Por vencer", c: "text-amber-600", href: "/tareas?plazo=por_vencer&subtareas=si" },
+    { n: nuevas.length, t: "Recién ingresadas", corto: "Nuevas", c: "text-sky-600", href: "/tareas?plazo=recientes&subtareas=si" },
+    { n: mias.length, t: "Mis tareas abiertas", corto: "Mías", c: "text-marca-700", href: "/tareas?responsable=yo&subtareas=si" },
   ];
 
   return (
     <>
       <Encabezado titulo={`Hola, ${u.nombre.split(" ")[0]}`} bajada="Lo más urgente primero.">
-        <Link href="/tareas/nueva" className="btn-primario" data-tour="nueva-tarea">+ Nueva tarea</Link>
+        <Link href="/tareas/nueva" className="btn-nueva" data-tour="nueva-tarea">+ Nueva tarea</Link>
       </Encabezado>
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5" data-tour="cifras">
+      {/* En celular: una sola fila de 5 cifras pequeñas, para dejar más espacio a las tareas. */}
+      <div className="mb-4 grid grid-cols-5 gap-1.5 lg:gap-3" data-tour="cifras">
         {cifras.map((c) => (
-          <Link key={c.t} href={c.href} className={`tarjeta p-4 hover:ring-2 hover:ring-marca-100 ${c.ancho ? "col-span-2 lg:col-span-1" : ""}`}>
-            <div className={`text-3xl font-bold ${c.c}`}>{c.n}</div>
-            <div className="text-sm text-slate-600">{c.t}</div>
+          <Link
+            key={c.t}
+            href={c.href}
+            title={c.t}
+            className="tarjeta px-1 py-2 text-center hover:ring-2 hover:ring-marca-100 lg:p-4 lg:text-left"
+          >
+            <div className={`text-xl font-bold leading-tight lg:text-3xl ${c.c}`}>{c.n}</div>
+            <div className="truncate text-[11px] leading-tight text-slate-600 lg:hidden">{c.corto}</div>
+            <div className="hidden text-sm text-slate-600 lg:block">{c.t}</div>
           </Link>
         ))}
       </div>

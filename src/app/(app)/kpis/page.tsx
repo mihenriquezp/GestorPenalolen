@@ -66,12 +66,11 @@ function TablaGrupos({ titulo, filas }: { titulo: string; filas: GrupoKpi[] }) {
 export default async function Kpis({ searchParams }: { searchParams: Promise<FiltroKpi & { unidad?: string }> }) {
   await requerirUsuario();
   const sp = await searchParams;
-  const f: FiltroKpi = { desde: sp.desde ?? sumarDias(hoy(), -365), hasta: sp.hasta, tipo: sp.tipo, barrio: sp.barrio };
+  const f: FiltroKpi = { desde: sp.desde ?? sumarDias(hoy(), -365), hasta: sp.hasta, barrio: sp.barrio };
   const unidad = sp.unidad === "week" ? "week" : "month";
-  const [g, porBarrio, porTipo, porTema, porResp, porEtiqueta, fl, cat] = await Promise.all([
+  const [g, porBarrio, porTema, porResp, porEtiqueta, fl, cat] = await Promise.all([
     indicadoresGenerales(f),
     indicadoresPor("barrio", f),
-    indicadoresPor("tipo", f),
     indicadoresPor("tema", f, 15),
     indicadoresPor("responsable", f, 15),
     indicadoresPor("etiqueta", f, 15),
@@ -101,9 +100,6 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
       <form className="tarjeta mb-4 flex flex-wrap items-end gap-3 p-4">
         <label><span className="etiqueta-campo">Ingreso desde</span><input type="date" name="desde" defaultValue={f.desde} className="campo" /></label>
         <label><span className="etiqueta-campo">Hasta</span><input type="date" name="hasta" defaultValue={f.hasta} className="campo" /></label>
-        <label><span className="etiqueta-campo">Tipo</span>
-          <select name="tipo" defaultValue={f.tipo ?? ""} className="campo"><option value="">Todos</option>{cat.tipos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select>
-        </label>
         <label><span className="etiqueta-campo">Barrio</span>
           <select name="barrio" defaultValue={f.barrio ?? ""} className="campo"><option value="">Todos</option>{cat.barrios.map((b) => <option key={b.id} value={b.codigo}>{b.nombre}</option>)}</select>
         </label>
@@ -152,7 +148,6 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
 
       <div className="space-y-4">
         <TablaGrupos titulo="Por barrio" filas={porBarrio} />
-        <TablaGrupos titulo="Por tipo de tarea" filas={porTipo} />
         <TablaGrupos titulo="Por tema (15 con más tareas)" filas={porTema} />
         <TablaGrupos titulo="Por responsable" filas={porResp} />
         {porEtiqueta.length > 0 && <TablaGrupos titulo="Por etiqueta" filas={porEtiqueta} />}

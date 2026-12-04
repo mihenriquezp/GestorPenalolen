@@ -3,7 +3,7 @@
 import type { FilaTarea } from "@/lib/tareas";
 import { DIAS_NUEVA, ESTADOS_CERRADOS } from "@/lib/constantes";
 import { diferenciaDias, formatoFecha, hoy } from "@/lib/fechas";
-import { ChipPlazo, InsigniaBarrio, InsigniaImportancia, PuntoTipo } from "./Insignias";
+import { ChipPlazo, InsigniaBarrio, InsigniaImportancia } from "./Insignias";
 import { EnlaceTarea, useModalTarea } from "./tarea/ModalTarea";
 import { SelectorEstado } from "./tarea/SelectorEstado";
 
@@ -43,7 +43,6 @@ export function ListaTareas({ tareas, vacio = "No hay tareas para mostrar." }: {
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500">
               {t.tema && t.tema !== t.titulo && <span className="font-medium text-slate-600">{t.tema}</span>}
-              <PuntoTipo nombre={t.tipoNombre} color={t.tipoColor} />
               <InsigniaBarrio codigo={t.barrioCodigo} nombre={t.barrioNombre} color={t.barrioColor} />
               {t.responsableNombre && <span>👤 {t.responsableNombre}</span>}
               {t.subtareas > 0 && (

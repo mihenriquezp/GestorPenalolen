@@ -57,7 +57,7 @@ export function FormularioTarea({
           <h1 className="text-xl font-bold text-slate-900">{titulo}</h1>
           {!tarea && <p className="mt-0.5 text-sm text-slate-500">Solo el título es obligatorio; el resto lo puedes completar después.</p>}
         </div>
-        <button className="btn-primario shrink-0" disabled={pendiente}>{textoBoton}</button>
+        <button className={`${tarea ? "btn-primario" : "btn-nueva"} shrink-0`} disabled={pendiente}>{textoBoton}</button>
       </div>
       <Mensaje estado={estado} />
       {tarea && <input type="hidden" name="id" value={tarea.id} />}
@@ -77,13 +77,8 @@ export function FormularioTarea({
           <label className="etiqueta-campo">Tema</label>
           <input name="tema" defaultValue={tarea?.tema ?? padre?.tema ?? ""} className="campo" placeholder="p. ej. Comodato Galvarino" />
         </div>
-        <div>
-          <label className="etiqueta-campo">Tipo de tarea</label>
-          <select name="tipoId" defaultValue={tarea?.tipoId ?? padre?.tipoId ?? catalogo.tipos[0]?.id ?? ""} className="campo">
-            <option value="">—</option>
-            {catalogo.tipos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-          </select>
-        </div>
+        {/* Todas las tareas son GESCOM: el tipo ya no se muestra, pero se conserva el valor guardado. */}
+        <input type="hidden" name="tipoId" value={tarea?.tipoId ?? padre?.tipoId ?? catalogo.tipos[0]?.id ?? ""} />
         <div className="md:col-span-2">
           <label className="etiqueta-campo">Descripción</label>
           <textarea name="descripcion" rows={4} defaultValue={tarea?.descripcion ?? ""} className="campo" />
@@ -201,7 +196,7 @@ export function FormularioTarea({
 
       <Mensaje estado={estado} />
       <div className="flex gap-2">
-        <button className="btn-primario" disabled={pendiente}>{textoBoton}</button>
+        <button className={tarea ? "btn-primario" : "btn-nueva"} disabled={pendiente}>{textoBoton}</button>
         <Link href={tarea ? `/tareas/${tarea.id}` : padre ? `/tareas/${padre.id}` : "/tareas"} className="btn-secundario">Cancelar</Link>
       </div>
     </form>
