@@ -13,7 +13,7 @@ export type Indicadores = {
   aTiempo: number;
   tarde: number;
   fallidas: number;
-  anuladas: number;
+  descartadas: number;
   nivelServicio: number | null; // 0..1
   diasResolucion: number | null;
   diasLatencia: number | null;
@@ -31,13 +31,13 @@ function donde(f: FiltroKpi, alias = "t"): SQL {
 function agregados(h: string) {
   return sql`
     count(*)::int AS total,
-    count(*) FILTER (WHERE t.estado NOT IN ('resuelto','fallido','anulado'))::int AS abiertas,
-    count(*) FILTER (WHERE t.estado NOT IN ('resuelto','fallido','anulado') AND t.fecha_termino < ${h})::int AS abiertas_vencidas,
+    count(*) FILTER (WHERE t.estado NOT IN ('resuelto','fallido','descartado'))::int AS abiertas,
+    count(*) FILTER (WHERE t.estado NOT IN ('resuelto','fallido','descartado') AND t.fecha_termino < ${h})::int AS abiertas_vencidas,
     count(*) FILTER (WHERE t.estado = 'resuelto')::int AS resueltas,
     count(*) FILTER (WHERE t.estado = 'resuelto' AND (t.fecha_termino IS NULL OR t.fecha_cierre <= t.fecha_termino))::int AS a_tiempo,
     count(*) FILTER (WHERE t.estado = 'resuelto' AND t.fecha_cierre > t.fecha_termino)::int AS tarde,
     count(*) FILTER (WHERE t.estado = 'fallido')::int AS fallidas,
-    count(*) FILTER (WHERE t.estado = 'anulado')::int AS anuladas,
+    count(*) FILTER (WHERE t.estado = 'descartado')::int AS descartadas,
     avg(t.fecha_cierre - t.fecha_ingreso) FILTER (WHERE t.estado = 'resuelto') AS dias_resolucion,
     avg(t.fecha_ingreso - t.fecha_problema) FILTER (WHERE t.fecha_problema IS NOT NULL) AS dias_latencia`;
 }
@@ -53,7 +53,7 @@ function aIndicadores(r: Record<string, unknown>): Indicadores {
     aTiempo: n("a_tiempo"),
     tarde: n("tarde"),
     fallidas: n("fallidas"),
-    anuladas: n("anuladas"),
+    descartadas: n("descartadas"),
     nivelServicio: evaluadas ? n("a_tiempo") / evaluadas : null,
     diasResolucion: r.dias_resolucion == null ? null : Number(r.dias_resolucion),
     diasLatencia: r.dias_latencia == null ? null : Number(r.dias_latencia),
@@ -103,7 +103,7 @@ export async function flujo(f: FiltroKpi, unidad: "month" | "week" = "month") {
     ), s AS (
       SELECT date_trunc(${u}, t.fecha_cierre)::date AS periodo, count(*)::int AS n,
         count(*) FILTER (WHERE t.estado = 'resuelto' AND (t.fecha_termino IS NULL OR t.fecha_cierre <= t.fecha_termino))::int AS a_tiempo
-      FROM tareas t WHERE ${donde(f)} AND t.fecha_cierre IS NOT NULL AND t.estado <> 'anulado' GROUP BY 1
+      FROM tareas t WHERE ${donde(f)} AND t.fecha_cierre IS NOT NULL AND t.estado <> 'descartado' GROUP BY 1
     )
     SELECT to_char(coalesce(e.periodo, s.periodo), 'YYYY-MM-DD') AS periodo,
       coalesce(e.n, 0) AS entradas, coalesce(s.n, 0) AS salidas, coalesce(s.a_tiempo, 0) AS a_tiempo

@@ -120,7 +120,7 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
           nota="Resueltas a tiempo sobre resueltas + fallidas + abiertas vencidas"
           color={g.nivelServicio == null ? "text-slate-400" : g.nivelServicio >= 0.8 ? "text-emerald-700" : g.nivelServicio >= 0.6 ? "text-amber-600" : "text-rose-600"}
         />
-        <Cifra valor={String(g.total)} texto="Requerimientos" nota={`${g.abiertas} abiertos · ${g.anuladas} anulados`} />
+        <Cifra valor={String(g.total)} texto="Requerimientos" nota={`${g.abiertas} abiertos · ${g.descartadas} descartados`} />
         <Cifra valor={String(g.abiertasVencidas)} texto="Abiertas con plazo vencido" color="text-rose-600" />
         <Cifra valor={dias(g.diasResolucion)} texto="Tiempo medio de resolución" nota="Desde el ingreso hasta el cierre" />
         <Cifra valor={dias(g.diasLatencia)} texto="Demora en levantar el problema" nota="Desde el inicio real hasta el ingreso" />

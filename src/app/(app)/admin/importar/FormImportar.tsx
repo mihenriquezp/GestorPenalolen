@@ -16,11 +16,19 @@ export function FormImportar({ usuarios, porDefecto }: { usuarios: { id: number;
           {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}
         </select>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="reemplazar" /> Borrar antes lo importado anteriormente desde Excel (evita duplicados)</label>
+      <fieldset className="space-y-2 text-sm">
+        <legend className="etiqueta-campo">Si ya importaste este Excel antes</legend>
+        <label className="flex items-start gap-2"><input type="radio" name="modo" value="actualizar" defaultChecked className="mt-1" /> <span><strong>Actualizar lo ya importado (recomendado).</strong> Reconoce las tareas que ya están y les pone el estado del Excel, sin duplicarlas. Solo agrega las que falten. Las tareas que alguien ya cambió en la app no se tocan.</span></label>
+        <label className="flex items-start gap-2"><input type="radio" name="modo" value="reemplazar" className="mt-1" /> <span><strong>Borrar lo importado y cargar de nuevo.</strong> Elimina todas las tareas que vinieron del Excel (con sus notas y cambios) y las vuelve a crear.</span></label>
+        <label className="flex items-start gap-2"><input type="radio" name="modo" value="agregar" className="mt-1" /> <span><strong>Agregar todo como nuevo.</strong> Úsalo solo la primera vez: si ya importaste, se duplicarán.</span></label>
+      </fieldset>
+      <p className="text-xs text-slate-500">Las filas con la primera columna marcada (VERDADERO) quedan como <strong>Resuelto</strong>, con fecha de cierre igual a la fecha de vencimiento; las demás quedan <strong>Pendiente</strong>. El texto de la columna «Estado» se guarda como nota de cada tarea.</p>
       <Mensaje estado={estado} />
       {estado?.resultado && (
         <ul className="rounded-lg bg-slate-50 p-3 text-sm">
           {Object.entries(estado.resultado.porHoja).map(([h, n]) => <li key={h}>{h}: {n} tareas</li>)}
+          <li>Nuevas: {estado.resultado.tareas} · Actualizadas: {estado.resultado.actualizadas}{estado.resultado.respetadas > 0 && ` (${estado.resultado.respetadas} ya modificadas en la app, se dejaron igual)`}</li>
+          <li>Marcadas como finalizadas en el Excel (Resuelto): {estado.resultado.finalizadas}</li>
           <li>Contrapartes nuevas: {estado.resultado.contrapartesCreadas}</li>
           {estado.resultado.usuariosCreados.length > 0 && <li>Usuarios creados: {estado.resultado.usuariosCreados.join(", ")}</li>}
         </ul>

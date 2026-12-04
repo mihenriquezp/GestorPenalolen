@@ -63,7 +63,7 @@ export async function guardarTarea(_: EstadoForm, fd: FormData): Promise<EstadoF
   const id = num(fd, "id");
   const titulo = txt(fd, "titulo");
   if (!titulo) return { error: "El título es obligatorio." };
-  const estado = (txt(fd, "estado") ?? "nuevo") as EstadoTarea;
+  const estado = (txt(fd, "estado") ?? "pendiente") as EstadoTarea;
   if (!ESTADOS.some((e) => e.valor === estado)) return { error: "Estado no válido." };
   const fechaIngreso = fecha(fd, "fechaIngreso") ?? hoy();
   const cerrado = ESTADOS_CERRADOS.includes(estado);

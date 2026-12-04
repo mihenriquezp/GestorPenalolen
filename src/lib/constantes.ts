@@ -1,13 +1,10 @@
 import type { EstadoTarea, Importancia } from "@/db/schema";
 
 export const ESTADOS: { valor: EstadoTarea; etiqueta: string; color: string; cerrado: boolean }[] = [
-  { valor: "nuevo", etiqueta: "Nuevo", color: "bg-sky-100 text-sky-800 ring-sky-300", cerrado: false },
-  { valor: "no_iniciado", etiqueta: "No iniciado", color: "bg-slate-100 text-slate-700 ring-slate-300", cerrado: false },
-  { valor: "en_gestion_interna", etiqueta: "En gestión interna", color: "bg-indigo-100 text-indigo-800 ring-indigo-300", cerrado: false },
-  { valor: "espera_contraparte", etiqueta: "Espera contraparte", color: "bg-amber-100 text-amber-800 ring-amber-300", cerrado: false },
+  { valor: "pendiente", etiqueta: "Pendiente", color: "bg-amber-100 text-amber-800 ring-amber-300", cerrado: false },
   { valor: "resuelto", etiqueta: "Resuelto", color: "bg-emerald-100 text-emerald-800 ring-emerald-300", cerrado: true },
   { valor: "fallido", etiqueta: "Fallido", color: "bg-rose-100 text-rose-800 ring-rose-300", cerrado: true },
-  { valor: "anulado", etiqueta: "Anulado", color: "bg-zinc-100 text-zinc-500 ring-zinc-300", cerrado: true },
+  { valor: "descartado", etiqueta: "Descartado", color: "bg-zinc-100 text-zinc-500 ring-zinc-300", cerrado: true },
 ];
 
 export const ESTADOS_ABIERTOS: EstadoTarea[] = ESTADOS.filter((e) => !e.cerrado).map((e) => e.valor);
@@ -31,7 +28,7 @@ export function infoImportancia(valor: string) {
 export const PLAZO_DEFECTO_DIAS = 15;
 /** Una tarea "vence pronto" si le quedan esta cantidad de días o menos. */
 export const DIAS_ALERTA = 3;
-/** Una tarea se considera recién ingresada durante estos días. */
+/** Una tarea pendiente se marca «Nueva» (insignia, no estado) durante estos días desde su ingreso. */
 export const DIAS_NUEVA = 3;
 
 export const BARRIOS_INICIALES = [

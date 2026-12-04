@@ -58,7 +58,7 @@ export function semaforo(t: { estado: string; fechaTermino: string | null }, hoy
 
 export function textoPlazo(t: { estado: string; fechaTermino: string | null; fechaCierre?: string | null }, hoyStr = hoy()): string {
   if ((ESTADOS_CERRADOS as string[]).includes(t.estado)) {
-    if (t.estado === "anulado") return "Anulada";
+    if (t.estado === "descartado") return "Descartada";
     if (!t.fechaTermino || !t.fechaCierre) return "Cerrada";
     const d = diferenciaDias(t.fechaTermino, t.fechaCierre);
     return d <= 0 ? "Cerrada a tiempo" : `Cerrada ${d} día${d === 1 ? "" : "s"} tarde`;

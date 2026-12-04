@@ -1,4 +1,4 @@
-/** Uso: npm run importar -- "ruta/al/archivo.xlsx" [--reemplazar] */
+/** Uso: npm run importar -- "ruta/al/archivo.xlsx" [--reemplazar | --agregar]  (por defecto actualiza lo ya importado) */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -11,7 +11,7 @@ async function main() {
   if (!archivo) throw new Error("Indica la ruta del Excel");
   const cliente = postgres(process.env.DATABASE_URL!, { prepare: false, max: 1 });
   const db = drizzle(cliente, { schema });
-  const r = await importarExcel(db, readFileSync(archivo), { reemplazar: process.argv.includes("--reemplazar") });
+  const r = await importarExcel(db, readFileSync(archivo), { modo: process.argv.includes("--reemplazar") ? "reemplazar" : process.argv.includes("--agregar") ? "agregar" : "actualizar" });
   console.log(r);
   await cliente.end();
 }
