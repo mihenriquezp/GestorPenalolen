@@ -139,7 +139,11 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
   }
 
   const cacheUsuarios = new Map<string, number>();
-  for (const u of await db.select().from(schema.usuarios)) cacheUsuarios.set(normal(u.nombre), u.id);
+  // Se reconoce a cada persona por su nombre y por sus otros nombres (alias), p. ej. «Santi» = «Santiago Vargas».
+  // Primero los alias y luego los nombres, para que un nombre exacto siempre gane.
+  const todosUsuarios = await db.select().from(schema.usuarios);
+  for (const u of todosUsuarios) for (const a of u.alias) if (normal(a)) cacheUsuarios.set(normal(a), u.id);
+  for (const u of todosUsuarios) cacheUsuarios.set(normal(u.nombre), u.id);
   async function usuarioPorNombre(nombre: string | null): Promise<number | null> {
     if (!nombre) return null;
     const limpio = nombre.split("/")[0].trim();

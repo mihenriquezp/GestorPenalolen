@@ -6,7 +6,8 @@ import { actualizarUsuario } from "@/app/acciones/admin";
 import { Encabezado } from "@/components/Encabezado";
 import { requerirAdmin } from "@/lib/auth";
 import { textoDominios } from "@/lib/correo-dominio";
-import { FormEnlace, FormNuevoUsuario, FormReasignar, FormResponsableDefecto } from "./Formularios";
+import { posiblesDuplicados } from "@/lib/unir-personas";
+import { FormEnlace, FormNuevoUsuario, FormReasignar, FormResponsableDefecto, FormUnirPersonas } from "./Formularios";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,8 @@ export default async function Usuarios() {
   ]);
   const nTareas = new Map(conteos.map((c) => [c.id, c.n]));
   const personas = lista.filter((u) => u.estado !== "inactivo").map((u) => ({ id: u.id, nombre: u.nombre, tareas: nTareas.get(u.id) ?? 0 }));
+  const paraUnir = lista.map((u) => ({ id: u.id, nombre: u.nombre, tareas: nTareas.get(u.id) ?? 0, conCuenta: u.estado === "activo" || !!u.passwordHash, alias: u.alias }));
+  const sugerencias = posiblesDuplicados(lista).map((g) => g.map((p) => p.id));
   // Sugerencia para el traspaso: si yo (administrador) tengo tareas, pasarlas al responsable por defecto.
   const desdeSugerido = (nTareas.get(yo.id) ?? 0) > 0 && yo.id !== porDefecto ? yo.id : null;
   return (
@@ -46,6 +49,7 @@ export default async function Usuarios() {
                   <td className="px-4 py-3">
                     <div className="font-medium">{u.nombre}</div>
                     {u.cargo && <div className="text-xs text-slate-500">{u.cargo}</div>}
+                    {u.alias.length > 0 && <div className="text-xs text-slate-500">También: {u.alias.join(", ")}</div>}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{u.email ?? "—"}</td>
                   <td className="px-4 py-3 capitalize">
@@ -63,8 +67,9 @@ export default async function Usuarios() {
                           <input type="hidden" name="id" value={u.id} />
                           <input name="nombre" defaultValue={u.nombre} className="campo py-1 text-xs" />
                           <input name="cargo" defaultValue={u.cargo ?? ""} placeholder="Cargo" className="campo py-1 text-xs" />
+                          <input name="alias" defaultValue={u.alias.join(", ")} placeholder="Otros nombres (Santi, Santiago)" title="Nombres con que aparece en el Excel, separados por coma" className="campo py-1 text-xs" />
                           <input type="hidden" name="accion" value="renombrar" />
-                          <button className="btn-secundario w-full py-1 text-xs">Guardar nombre</button>
+                          <button className="btn-secundario w-full py-1 text-xs">Guardar</button>
                         </form>
                         <div className="flex flex-wrap gap-1">
                           {u.rol === "gestor" ? (
@@ -90,6 +95,7 @@ export default async function Usuarios() {
           <FormNuevoUsuario />
           <FormResponsableDefecto personas={personas} actual={porDefecto} />
           <FormReasignar personas={personas} desde={desdeSugerido} hacia={porDefecto} />
+          <FormUnirPersonas personas={paraUnir} sugerencias={sugerencias} />
         </div>
       </div>
     </>
