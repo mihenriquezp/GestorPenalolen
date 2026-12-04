@@ -7,7 +7,14 @@ import { Mensaje } from "@/components/Mensaje";
 export function FormImportar({ usuarios, porDefecto }: { usuarios: { id: number; nombre: string }[]; porDefecto: number | null }) {
   const [estado, accion, pendiente] = useActionState(importarDesdeExcel, undefined);
   return (
-    <form action={accion} className="tarjeta space-y-4 p-4">
+    <form
+      action={accion}
+      onSubmit={(e) => {
+        const f = new FormData(e.currentTarget);
+        if (f.get("limpiarOtrasHojas") === "on" && !confirm("Se eliminarán las tareas importadas antes desde otras hojas del Excel. Esto no se puede deshacer. ¿Continuar?")) e.preventDefault();
+      }}
+      className="tarjeta space-y-4 p-4"
+    >
       <input type="file" name="archivo" accept=".xlsx" required className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-marca-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-marca-700" />
       <div>
         <label className="etiqueta-campo">Responsable de las tareas sin «Gestor a cargo»</label>
@@ -22,6 +29,10 @@ export function FormImportar({ usuarios, porDefecto }: { usuarios: { id: number;
         <label className="flex items-start gap-2"><input type="radio" name="modo" value="reemplazar" className="mt-1" /> <span><strong>Borrar lo importado y cargar de nuevo.</strong> Elimina todas las tareas que vinieron del Excel (con sus notas y cambios) y las vuelve a crear.</span></label>
         <label className="flex items-start gap-2"><input type="radio" name="modo" value="agregar" className="mt-1" /> <span><strong>Agregar todo como nuevo.</strong> Úsalo solo la primera vez: si ya importaste, se duplicarán.</span></label>
       </fieldset>
+      <label className="flex items-start gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-900">
+        <input type="checkbox" name="limpiarOtrasHojas" className="mt-1" />
+        <span><strong>Eliminar las tareas que se importaron antes desde otras hojas</strong> (Task, Mesa de seguridad, DIDECO…). Se borran con sus notas, adjuntos e historial y no se puede deshacer. Las tareas creadas a mano en la app no se tocan.</span>
+      </label>
       <p className="text-xs text-slate-500">Las filas con la primera columna marcada (VERDADERO) quedan como <strong>Resuelto</strong>, con fecha de cierre igual a la fecha de vencimiento; las demás quedan <strong>Pendiente</strong>. El texto de la columna «Estado» se guarda como nota de cada tarea.</p>
       <Mensaje estado={estado} />
       {estado?.resultado && (
