@@ -6,6 +6,7 @@ import { guardarTarea } from "@/app/acciones/tareas";
 import type { Tarea } from "@/db/schema";
 import { ESTADOS, ESTADOS_CERRADOS, IMPORTANCIAS, PLAZO_DEFECTO_DIAS } from "@/lib/constantes";
 import { useEnvio } from "@/components/useEnvio";
+import { BotonCerrar } from "./BotonCerrar";
 import { Mensaje } from "./Mensaje";
 import { SelectorUbicacion } from "./mapa";
 
@@ -47,13 +48,15 @@ export function FormularioTarea({
   const [terminoTocado, setTerminoTocado] = useState(!!tarea);
   const [est, setEst] = useState<string>(tarea?.estado ?? "pendiente");
   const cerrado = (ESTADOS_CERRADOS as string[]).includes(est);
+  const volver = tarea ? `/tareas/${tarea.id}` : padre ? `/tareas/${padre.id}` : "/tareas";
   const textoBoton = pendiente ? "Guardando…" : tarea ? "Guardar cambios" : "Crear tarea";
 
   return (
     <form onSubmit={enviar} className="space-y-4">
       {/* Encabezado con botón para guardar rápido sin bajar hasta el final */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex items-start gap-3">
+        <BotonCerrar href={volver} etiqueta="Cerrar sin guardar" />
+        <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold text-slate-900">{titulo}</h1>
           {!tarea && <p className="mt-0.5 text-sm text-slate-500">Solo el título es obligatorio; el resto lo puedes completar después.</p>}
         </div>
@@ -197,7 +200,7 @@ export function FormularioTarea({
       <Mensaje estado={estado} />
       <div className="flex gap-2">
         <button className={tarea ? "btn-primario" : "btn-nueva"} disabled={pendiente}>{textoBoton}</button>
-        <Link href={tarea ? `/tareas/${tarea.id}` : padre ? `/tareas/${padre.id}` : "/tareas"} className="btn-secundario">Cancelar</Link>
+        <Link href={volver} className="btn-secundario">Cancelar</Link>
       </div>
     </form>
   );
