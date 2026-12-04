@@ -49,6 +49,8 @@ export const usuarios = pgTable(
     emailVerificadoEn: timestamp("email_verificado_en", { withTimezone: true }),
     /** Tour guiado: null = aún no responde, "completado" = lo vio, "nunca" = no quiere que se le ofrezca. */
     tour: text("tour"),
+    /** Otros nombres de la misma persona (p. ej. «Santi»): la importación del Excel los reconoce. */
+    alias: text("alias").array().notNull().default(sql`'{}'::text[]`),
     creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("usuarios_email_idx").on(sql`lower(${t.email})`)],

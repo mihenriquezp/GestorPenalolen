@@ -12,6 +12,7 @@ import { enviarCorreo, plantillaEnlace } from "@/lib/email";
 import { asignarBarriosPorPunto, extraerPoligonos } from "@/lib/geo";
 import { importarExcel, type ResultadoImportacion } from "@/lib/importar-excel";
 import { crearToken } from "@/lib/tokens";
+import { ErrorUnion, juntarAlias, unirPersonas as unirEnBase } from "@/lib/unir-personas";
 import type { EstadoForm } from "./auth";
 
 const t = (fd: FormData, k: string) => {
@@ -59,7 +60,8 @@ export async function actualizarUsuario(fd: FormData) {
   }
   if (accion === "renombrar") {
     const nombre = t(fd, "nombre");
-    if (nombre) await db.update(usuarios).set({ nombre, cargo: t(fd, "cargo") }).where(eq(usuarios.id, id));
+    const alias = juntarAlias(nombre ?? "", (t(fd, "alias") ?? "").split(","));
+    if (nombre) await db.update(usuarios).set({ nombre, cargo: t(fd, "cargo"), alias }).where(eq(usuarios.id, id));
   }
   if (accion === "eliminar") {
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(tareas).where(eq(tareas.responsableId, id));
@@ -208,4 +210,25 @@ export async function reasignarTareas(_: EstadoForm, fd: FormData): Promise<Esta
   );
   revalidatePath("/", "layout");
   return { ok: `Se pasaron ${ids.length} tarea(s) de ${origen.nombre} a ${destino?.nombre ?? "«sin responsable»"}.` };
+}
+
+/** Une varias personas que son la misma (p. ej. «Santi», «Santiago», «Santiago Vargas») en una sola. */
+export async function unirPersonas(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const yo = await requerirAdmin();
+  const principalId = Number(fd.get("principalId")) || null;
+  const otros = fd.getAll("otrosIds").map(Number).filter((id) => id && id !== principalId);
+  if (!principalId) return { error: "Elige cuál es el nombre principal." };
+  if (!otros.length) return { error: "Marca al menos otro nombre que sea la misma persona." };
+  if (otros.includes(yo.id)) return { error: "No puedes unir tu propia cuenta dentro de otra persona: elígete como principal." };
+  try {
+    const r = await unirEnBase(db, principalId, otros, yo.id);
+    revalidatePath("/", "layout");
+    return {
+      ok: `Listo: ${r.unidas.join(", ")} ahora es ${r.principal}. Se pasaron ${r.tareas} tarea(s). Al importar el Excel, esos nombres se reconocerán como ${r.principal}.`,
+    };
+  } catch (e) {
+    if (e instanceof ErrorUnion) return { error: e.message };
+    console.error(e);
+    return { error: "No se pudo unir a las personas. No se cambió nada." };
+  }
 }
