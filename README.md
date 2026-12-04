@@ -99,5 +99,9 @@ Si cambias `src/db/schema.ts`, genera la migración con `npm run db:generar` y s
   Se pueden editar en *Administración → Barrios y mapa*.
 - El Excel no trae fecha de ingreso ni de cierre: al importar se estima ingreso = vencimiento − 15 días y
   cierre = vencimiento. Las tareas creadas en la app sí guardan las fechas reales.
+- Importación: si la primera columna del Excel (casilla «Check»/«Listo») está en VERDADERO, la tarea queda
+  *Resuelto*. El texto de la columna «Estado» se guarda como nota. Al volver a importar, por defecto se
+  actualizan las tareas ya importadas (misma hoja, título, tema y vencimiento) en vez de duplicarlas, y no se
+  cambia el estado de las que alguien ya modificó en la app.
 - Nivel de servicio = tareas resueltas a tiempo ÷ (resueltas + fallidas + abiertas con plazo vencido).
   Las anuladas no cuentan.
