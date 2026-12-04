@@ -1,5 +1,5 @@
 {
-  "id": "1274319c-7b2d-4f8e-bd68-2e3c73573f01",
+  "id": "e99b4f06-8ca6-4be0-85ff-9ee8f8c192ca",
   "prevId": "9fb61fbf-0ddd-44ec-93d7-98734037e830",
   "version": "7",
   "dialect": "postgresql",
@@ -790,7 +790,7 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
-          "default": "'nuevo'"
+          "default": "'pendiente'"
         },
         "importancia": {
           "name": "importancia",
@@ -1196,12 +1196,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "tour": {
-          "name": "tour",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "creado_en": {
           "name": "creado_en",
           "type": "timestamp with time zone",
@@ -1240,13 +1234,10 @@
       "name": "estado_tarea",
       "schema": "public",
       "values": [
-        "nuevo",
-        "no_iniciado",
-        "en_gestion_interna",
-        "espera_contraparte",
+        "pendiente",
         "resuelto",
         "fallido",
-        "anulado"
+        "descartado"
       ]
     },
     "public.estado_usuario": {

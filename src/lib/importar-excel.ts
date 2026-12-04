@@ -4,7 +4,7 @@
  * Se usa desde Administración → Importar Excel y desde `npm run importar -- archivo.xlsx`.
  */
 import ExcelJS from "exceljs";
-import { like } from "drizzle-orm";
+import { and, eq, inArray, like, notInArray } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { PLAZO_DEFECTO_DIAS } from "./constantes";
@@ -18,7 +18,22 @@ export type ResultadoImportacion = {
   usuariosCreados: string[];
   contrapartesCreadas: number;
   omitidas: number;
+  /** Tareas que ya existían (importadas antes) y se actualizaron en vez de duplicarse. */
+  actualizadas: number;
+  /** Tareas ya existentes que se dejaron igual porque alguien las modificó en la app. */
+  respetadas: number;
+  /** Tareas marcadas como finalizadas en la primera columna del Excel (quedan «Resuelto»). */
+  finalizadas: number;
 };
+
+/**
+ * Qué hacer con lo importado anteriormente desde Excel:
+ * - "actualizar": reconoce las tareas ya importadas (misma hoja, título, tema y vencimiento) y las actualiza
+ *   en vez de duplicarlas; solo agrega las nuevas.
+ * - "reemplazar": borra todo lo importado antes desde Excel y lo vuelve a cargar.
+ * - "agregar": carga todo como nuevo (puede duplicar).
+ */
+export type ModoImportacion = "actualizar" | "reemplazar" | "agregar";
 
 function texto(v: Celda): string | null {
   if (v == null) return null;
@@ -85,16 +100,14 @@ function filaEncabezado(hoja: ExcelJS.Worksheet, debeTener: string): number {
   return 0;
 }
 
-const CERRADO_ANULADO = /^(no se realiza|no fue necesario|no ser[aá] necesario|no se realizar[aá]|no aplica|no es prioritario|tema muri[oó]|no se dar[aá]|no vamos|no se asiste|no lo solicitan|no se contestar[aá]|no se visitar[aá]|no se revisar[aá]|no se ingresa|no se confirm[oó])/i;
-const CERRADO_FALLIDO = /(perdimos oportunidad|no se logr[oó]|no se logra)/i;
-
-export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opciones: { reemplazar?: boolean; creadoPorId?: number | null; responsablePorDefecto?: number | null } = {}): Promise<ResultadoImportacion> {
+export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opciones: { modo?: ModoImportacion; reemplazar?: boolean; creadoPorId?: number | null; responsablePorDefecto?: number | null } = {}): Promise<ResultadoImportacion> {
   const libro = new ExcelJS.Workbook();
   await libro.xlsx.load(contenido as ArrayBuffer);
 
-  const res: ResultadoImportacion = { tareas: 0, porHoja: {}, usuariosCreados: [], contrapartesCreadas: 0, omitidas: 0 };
+  const res: ResultadoImportacion = { tareas: 0, porHoja: {}, usuariosCreados: [], contrapartesCreadas: 0, omitidas: 0, actualizadas: 0, respetadas: 0, finalizadas: 0 };
+  const modo: ModoImportacion = opciones.modo ?? (opciones.reemplazar ? "reemplazar" : "agregar");
 
-  if (opciones.reemplazar) {
+  if (modo === "reemplazar") {
     await db.delete(schema.tareas).where(like(schema.tareas.origen, "Excel:%"));
   }
 
@@ -159,7 +172,8 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
     if (!fe) continue;
     const col = columnas(hoja.getRow(fe));
     const c = (k: string) => col[normal(k)];
-    const colListo = Object.entries(col).find(([k]) => k === "LISTO")?.[1] ?? 1;
+    // La primera columna (encabezado «Check» o «Listo») es una casilla VERDADERO/FALSO: verdadero = finalizada.
+    const colListo = col["LISTO"] ?? col["CHECK"] ?? 1;
     for (let i = fe + 1; i <= hoja.rowCount; i++) {
       const r = hoja.getRow(i);
       const v = (k: string) => (c(k) ? r.getCell(c(k)).value : null);
@@ -171,13 +185,10 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
       const venc = fecha(v("Fecha de Vencimiento"));
       const { barrioId, resto } = buscarBarrio(texto(v("Revisar")));
       const esMesa = booleano(v("Mesa Seguridad"));
-      let estado: schema.EstadoTarea;
-      if (estadoTxt && CERRADO_ANULADO.test(estadoTxt)) estado = "anulado";
-      else if (estadoTxt && CERRADO_FALLIDO.test(estadoTxt)) estado = "fallido";
-      else if (listo || /^(terminad|listo|realizad)/i.test(estadoTxt ?? "")) estado = "resuelto";
-      else if (estadoTxt) estado = "en_gestion_interna";
-      else estado = "no_iniciado";
-      const cerrado = ["resuelto", "fallido", "anulado"].includes(estado);
+      // Casilla marcada = finalizada con éxito (Resuelto); el resto queda Pendiente.
+      const estado: schema.EstadoTarea = listo ? "resuelto" : "pendiente";
+      if (listo) res.finalizadas++;
+      const cerrado = estado === "resuelto";
       const ingreso = venc ? sumar(venc, -PLAZO_DEFECTO_DIAS) : hoyStr;
       const temaValido = tema && isNaN(Number(tema)) ? tema : null;
       const cps: { area: string; nombre?: string | null }[] = resto.map((p) => ({ area: "Interno", nombre: p }));
@@ -202,7 +213,8 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
           resultado: cerrado ? estadoTxt : null,
           creadoPorId: opciones.creadoPorId ?? null,
         },
-        nota: !cerrado ? estadoTxt : null,
+        // El estado descriptivo del Excel (texto libre) queda siempre como nota de la tarea.
+        nota: estadoTxt,
         contrapartes: cps,
       });
     }
@@ -229,7 +241,7 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
           tema,
           descripcion: desc || null,
           tipoId: tipoId("Mesa de seguridad"),
-          estado: "en_gestion_interna",
+          estado: "pendiente",
           importancia: "alta",
           barrioId: buscarBarrio(texto(v("Sector"))).barrioId,
           direccion: texto(v("Dirección")),
@@ -262,7 +274,7 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
           tema,
           descripcion: texto(v("Acción")),
           tipoId: tipoId("DIDECO"),
-          estado: estadoTxt ? "espera_contraparte" : "no_iniciado",
+          estado: "pendiente",
           importancia: "media",
           fechaIngreso: f,
           fechaTermino: sumar(f, PLAZO_DEFECTO_DIAS),
@@ -274,15 +286,75 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
     }
   }
 
+  // --- Modo "actualizar": reconoce lo ya importado para no duplicarlo ---
+  const clave = (hoja: string, d: Nueva["datos"]) => [hoja, normal(d.titulo ?? ""), normal(d.tema ?? ""), d.fechaTermino ?? ""].join("|");
+  const porInsertar: Nueva[] = [];
+  if (modo === "actualizar") {
+    const existentes = await db
+      .select({ id: schema.tareas.id, origen: schema.tareas.origen, titulo: schema.tareas.titulo, tema: schema.tareas.tema, fechaTermino: schema.tareas.fechaTermino, estado: schema.tareas.estado, responsableId: schema.tareas.responsableId })
+      .from(schema.tareas)
+      .where(like(schema.tareas.origen, "Excel:%"));
+    // Tareas que alguien ya tocó en la app (historial distinto de la creación): no se les cambia el estado.
+    const tocadas = new Set(
+      existentes.length
+        ? (await db.selectDistinct({ id: schema.historial.tareaId }).from(schema.historial).where(and(inArray(schema.historial.tareaId, existentes.map((e) => e.id)), notInArray(schema.historial.campo, ["Creación", "Reimportación"])))).map((h) => h.id)
+        : [],
+    );
+    const textosNotas = new Set(
+      existentes.length
+        ? (await db.select({ t: schema.notas.tareaId, x: schema.notas.texto }).from(schema.notas).where(inArray(schema.notas.tareaId, existentes.map((e) => e.id)))).map((n) => `${n.t}|${n.x}`)
+        : [],
+    );
+    const indice = new Map<string, typeof existentes>();
+    for (const e of existentes) {
+      const hoja = e.origen!.replace(/^Excel: /, "").replace(/, fila \d+$/, "");
+      const k = clave(hoja, e);
+      indice.set(k, [...(indice.get(k) ?? []), e]);
+    }
+    const autor = opciones.creadoPorId ?? null;
+    for (const n of nuevas) {
+      const lista = indice.get(clave(n.hoja, n.datos));
+      const e = lista?.shift();
+      if (!e) {
+        porInsertar.push(n);
+        continue;
+      }
+      if (tocadas.has(e.id)) {
+        res.respetadas++;
+      } else {
+        const cambios: Partial<typeof schema.tareas.$inferInsert> = {
+          estado: n.datos.estado,
+          fechaCierre: n.datos.fechaCierre ?? null,
+          resultado: n.datos.resultado ?? null,
+          descripcion: n.datos.descripcion ?? null,
+          origen: `Excel: ${n.hoja}, fila ${n.fila}`,
+          actualizadoEn: new Date(),
+        };
+        if (!e.responsableId && n.datos.responsableId) cambios.responsableId = n.datos.responsableId;
+        await db.update(schema.tareas).set(cambios).where(eq(schema.tareas.id, e.id));
+        if (e.estado !== n.datos.estado) {
+          await db.insert(schema.historial).values({ tareaId: e.id, usuarioId: autor, campo: "Reimportación", valorAnterior: e.estado, valorNuevo: n.datos.estado });
+        }
+      }
+      if (n.nota && !textosNotas.has(`${e.id}|${n.nota}`)) {
+        await db.insert(schema.notas).values({ tareaId: e.id, autorId: autor, texto: n.nota });
+      }
+      res.actualizadas++;
+      res.porHoja[n.hoja] = (res.porHoja[n.hoja] ?? 0) + 1;
+    }
+  } else {
+    porInsertar.push(...nuevas);
+  }
+
   // Contrapartes primero (pocas), luego tareas en bloques para que sea rápido.
   const cpIds = new Map<Nueva, number[]>();
-  for (const n of nuevas) {
+  for (const n of porInsertar) {
     const ids: number[] = [];
     for (const cp of n.contrapartes ?? []) ids.push(await contraparte(cp.area, cp.nombre ?? null));
     cpIds.set(n, [...new Set(ids)]);
   }
-  for (let i = 0; i < nuevas.length; i += 200) {
-    const bloque = nuevas.slice(i, i + 200);
+  for (let i = 0; i < porInsertar.length; i += 200) {
+    const bloque = porInsertar.slice(i, i + 200);
     const ids = await db
       .insert(schema.tareas)
       .values(bloque.map((n) => ({ ...n.datos, origen: `Excel: ${n.hoja}, fila ${n.fila}` })))

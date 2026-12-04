@@ -43,7 +43,7 @@ export function FormularioTarea({
   const [ingreso, setIngreso] = useState(tarea?.fechaIngreso ?? hoy);
   const [termino, setTermino] = useState(tarea?.fechaTermino ?? sumar(hoy, PLAZO_DEFECTO_DIAS));
   const [terminoTocado, setTerminoTocado] = useState(!!tarea);
-  const [est, setEst] = useState<string>(tarea?.estado ?? "nuevo");
+  const [est, setEst] = useState<string>(tarea?.estado ?? "pendiente");
   const cerrado = (ESTADOS_CERRADOS as string[]).includes(est);
 
   return (

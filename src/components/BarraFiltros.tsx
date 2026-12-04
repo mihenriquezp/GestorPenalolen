@@ -75,6 +75,7 @@ export function BarraFiltros({
           { v: "por_vencer", t: "Por vencer" },
           { v: "en_plazo", t: "En plazo" },
           { v: "sin_plazo", t: "Sin plazo" },
+          { v: "recientes", t: "Recién ingresadas (nuevas)" },
         ])}
         {sel("importancia", "Importancia", IMPORTANCIAS.map((i) => ({ v: i.valor, t: i.etiqueta })), "Todas")}
         {sel("barrio", "Barrio", [...barrios.map((b) => ({ v: b.codigo, t: b.nombre })), { v: "sin", t: "Sin barrio" }])}

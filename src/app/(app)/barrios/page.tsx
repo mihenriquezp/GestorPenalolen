@@ -11,10 +11,7 @@ import { indicadoresPor } from "@/lib/kpis";
 export const dynamic = "force-dynamic";
 
 const BARRA: Record<string, string> = {
-  nuevo: "#38bdf8",
-  no_iniciado: "#94a3b8",
-  en_gestion_interna: "#6366f1",
-  espera_contraparte: "#f59e0b",
+  pendiente: "#f59e0b",
 };
 
 export default async function Barrios() {
@@ -23,7 +20,7 @@ export default async function Barrios() {
     db.execute(sql`
       SELECT coalesce(b.codigo,'sin') AS codigo, coalesce(b.nombre,'Sin barrio / toda la comuna') AS nombre, coalesce(b.color,'#64748b') AS color,
         t.estado::text AS estado, count(t.id)::int AS n,
-        count(t.id) FILTER (WHERE t.fecha_termino < ${hoy()} AND t.estado NOT IN ('resuelto','fallido','anulado'))::int AS vencidas
+        count(t.id) FILTER (WHERE t.fecha_termino < ${hoy()} AND t.estado NOT IN ('resuelto','fallido','descartado'))::int AS vencidas
       FROM barrios b FULL OUTER JOIN tareas t ON t.barrio_id = b.id AND t.padre_id IS NULL
       WHERE t.id IS NULL OR t.padre_id IS NULL
       GROUP BY 1,2,3,4`),

@@ -29,13 +29,10 @@ export const estadoUsuarioEnum = pgEnum("estado_usuario", [
   "inactivo",
 ]);
 export const estadoTareaEnum = pgEnum("estado_tarea", [
-  "nuevo",
-  "no_iniciado",
-  "en_gestion_interna",
-  "espera_contraparte",
-  "resuelto",
-  "fallido",
-  "anulado",
+  "pendiente",
+  "resuelto", // cierre exitoso
+  "fallido", // cierre con fracaso
+  "descartado", // cierre sin fracaso (antes «anulado»)
 ]);
 export const importanciaEnum = pgEnum("importancia", ["alta", "media", "baja"]);
 
@@ -108,7 +105,7 @@ export const tareas = pgTable(
     titulo: text("titulo").notNull(),
     tema: text("tema"),
     descripcion: text("descripcion"),
-    estado: estadoTareaEnum("estado").notNull().default("nuevo"),
+    estado: estadoTareaEnum("estado").notNull().default("pendiente"),
     importancia: importanciaEnum("importancia").notNull().default("media"),
     esNudo: boolean("es_nudo").notNull().default(false),
     barrioId: integer("barrio_id").references(() => barrios.id),
@@ -122,7 +119,7 @@ export const tareas = pgTable(
     fechaProblema: date("fecha_problema", { mode: "string" }),
     /** Plazo comprometido (fecha de término). */
     fechaTermino: date("fecha_termino", { mode: "string" }),
-    /** Fecha de cierre (resuelto, fallido o anulado). */
+    /** Fecha de cierre (resuelto, fallido o descartado). */
     fechaCierre: date("fecha_cierre", { mode: "string" }),
     resultado: text("resultado"),
     origen: text("origen"), // de dónde vino: importación Excel, formulario, etc.

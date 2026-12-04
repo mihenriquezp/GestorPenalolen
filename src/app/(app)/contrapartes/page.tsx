@@ -14,7 +14,7 @@ export default async function Contrapartes({ searchParams }: { searchParams: Pro
     .select({
       c: contrapartes,
       tareas: sql<number>`(SELECT count(*)::int FROM tarea_contrapartes tc WHERE tc.contraparte_id = ${contrapartes.id})`,
-      abiertas: sql<number>`(SELECT count(*)::int FROM tarea_contrapartes tc JOIN tareas t ON t.id = tc.tarea_id WHERE tc.contraparte_id = ${contrapartes.id} AND t.estado NOT IN ('resuelto','fallido','anulado'))`,
+      abiertas: sql<number>`(SELECT count(*)::int FROM tarea_contrapartes tc JOIN tareas t ON t.id = tc.tarea_id WHERE tc.contraparte_id = ${contrapartes.id} AND t.estado NOT IN ('resuelto','fallido','descartado'))`,
     })
     .from(contrapartes)
     .where(q ? or(ilike(contrapartes.area, `%${q}%`), ilike(contrapartes.nombre, `%${q}%`), ilike(contrapartes.contacto, `%${q}%`)) : undefined)

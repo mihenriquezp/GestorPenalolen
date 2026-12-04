@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { barrios, etiquetas, tareaEtiquetas, tareas, tiposTarea, usuarios } from "@/db/schema";
-import { DIAS_ALERTA, ESTADOS_ABIERTOS, ESTADOS_CERRADOS } from "./constantes";
+import { DIAS_ALERTA, DIAS_NUEVA, ESTADOS_ABIERTOS, ESTADOS_CERRADOS } from "./constantes";
 import { hoy, sumarDias } from "./fechas";
 
 export type Filtros = {
@@ -13,7 +13,7 @@ export type Filtros = {
   tipo?: string; // id
   responsable?: string; // id | "yo" | "sin"
   etiqueta?: string; // id
-  plazo?: string; // vencidas | por_vencer | en_plazo | sin_plazo
+  plazo?: string; // vencidas | por_vencer | en_plazo | sin_plazo | recientes (pendientes ingresadas hace ≤ DIAS_NUEVA días)
   orden?: string; // plazo | importancia | estado | tema | barrio | tipo | ingreso | etiqueta
   subtareas?: string; // "si" para incluirlas en el listado
 };
@@ -30,7 +30,7 @@ export const ORDENES = [
 ];
 
 const pesoImportancia = sql`CASE ${tareas.importancia} WHEN 'alta' THEN 3 WHEN 'media' THEN 2 ELSE 1 END`;
-const esCerrada = sql`${tareas.estado} IN ('resuelto','fallido','anulado')`;
+const esCerrada = sql`${tareas.estado} IN ('resuelto','fallido','descartado')`;
 
 export function condicionesFiltros(f: Filtros, usuarioId?: number): SQL[] {
   const c: SQL[] = [];
@@ -59,6 +59,7 @@ export function condicionesFiltros(f: Filtros, usuarioId?: number): SQL[] {
   if (f.plazo === "por_vencer")
     c.push(sql`NOT ${esCerrada} AND ${tareas.fechaTermino} BETWEEN ${h} AND ${sumarDias(h, DIAS_ALERTA)}`);
   if (f.plazo === "en_plazo") c.push(sql`NOT ${esCerrada} AND ${tareas.fechaTermino} > ${sumarDias(h, DIAS_ALERTA)}`);
+  if (f.plazo === "recientes") c.push(sql`NOT ${esCerrada} AND ${tareas.fechaIngreso} >= ${sumarDias(h, -DIAS_NUEVA)}`);
   if (f.plazo === "sin_plazo") c.push(sql`NOT ${esCerrada} AND ${tareas.fechaTermino} IS NULL`);
   return c;
 }
@@ -110,8 +111,8 @@ export const columnasListado = {
   responsableId: tareas.responsableId,
   responsableNombre: usuarios.nombre,
   subtareas: sql<number>`(SELECT count(*)::int FROM tareas s WHERE s.padre_id = ${tareas.id})`,
-  subtareasAbiertas: sql<number>`(SELECT count(*)::int FROM tareas s WHERE s.padre_id = ${tareas.id} AND s.estado NOT IN ('resuelto','fallido','anulado'))`,
-  bloqueada: sql<boolean>`EXISTS (SELECT 1 FROM dependencias d JOIN tareas n ON n.id = d.nudo_id WHERE d.bloqueada_id = ${tareas.id} AND n.estado NOT IN ('resuelto','fallido','anulado'))`,
+  subtareasAbiertas: sql<number>`(SELECT count(*)::int FROM tareas s WHERE s.padre_id = ${tareas.id} AND s.estado NOT IN ('resuelto','fallido','descartado'))`,
+  bloqueada: sql<boolean>`EXISTS (SELECT 1 FROM dependencias d JOIN tareas n ON n.id = d.nudo_id WHERE d.bloqueada_id = ${tareas.id} AND n.estado NOT IN ('resuelto','fallido','descartado'))`,
   etiquetas: sql<string[]>`COALESCE((SELECT array_agg(e.nombre ORDER BY e.nombre) FROM ${tareaEtiquetas} te JOIN ${etiquetas} e ON e.id = te.etiqueta_id WHERE te.tarea_id = ${tareas.id}), '{}')`,
 };
 

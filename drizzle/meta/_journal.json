@@ -19,8 +19,15 @@
     {
       "idx": 2,
       "version": "7",
-      "when": 1796387300682,
-      "tag": "0002_tour",
+      "when": 1796387719020,
+      "tag": "0002_estados",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796387965394,
+      "tag": "0003_tour",
       "breakpoints": true
     }
   ]

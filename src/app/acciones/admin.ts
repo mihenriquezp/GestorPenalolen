@@ -152,12 +152,12 @@ export async function importarDesdeExcel(_: EstadoForm, fd: FormData): Promise<E
   if (!(archivo instanceof File) || !archivo.size) return { error: "Elige el archivo Excel (.xlsx)." };
   try {
     const resultado = await importarExcel(db, Buffer.from(await archivo.arrayBuffer()), {
-      reemplazar: fd.get("reemplazar") === "on",
+      modo: (["actualizar", "reemplazar", "agregar"] as const).find((m) => m === fd.get("modo")) ?? "actualizar",
       creadoPorId: yo.id,
       responsablePorDefecto: fd.has("responsableId") ? (Number(fd.get("responsableId")) || null) : await responsablePorDefecto(),
     });
     revalidatePath("/", "layout");
-    return { ok: `Se importaron ${resultado.tareas} tareas.`, resultado };
+    return { ok: `Listo: ${resultado.tareas} tareas nuevas y ${resultado.actualizadas} actualizadas.`, resultado };
   } catch (e) {
     console.error(e);
     return { error: "No se pudo leer el Excel. Revisa que sea .xlsx y tenga las hojas esperadas." };
