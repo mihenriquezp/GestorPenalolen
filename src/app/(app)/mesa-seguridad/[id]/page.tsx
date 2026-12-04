@@ -1,9 +1,9 @@
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { eliminarTemaMesa } from "@/app/acciones/mesa";
 import { db } from "@/db";
 import { barrios, mesaSeguridad } from "@/db/schema";
 import { Encabezado } from "@/components/Encabezado";
+import { BotonEliminarMesa } from "@/components/mesa/BotonEliminarMesa";
 import { FormularioMesa } from "@/components/mesa/FormularioMesa";
 import { requerirUsuario } from "@/lib/auth";
 import { hoy } from "@/lib/fechas";
@@ -22,15 +22,9 @@ export default async function EditarTemaMesa({ params }: { params: Promise<{ id:
   const puedeBorrar = u.rol === "administrador" || t.creadoPorId === u.id;
   return (
     <div className="mx-auto max-w-3xl">
-      <Encabezado titulo="Editar tema · Mesa de seguridad" bajada={t.origen?.startsWith("Excel") ? `Cargado desde el ${t.origen}` : undefined}>
-        {puedeBorrar && (
-          <form action={eliminarTemaMesa}>
-            <input type="hidden" name="id" value={t.id} />
-            <button className="btn-peligro">Eliminar</button>
-          </form>
-        )}
-      </Encabezado>
+      <Encabezado titulo="Editar tema · Mesa de seguridad" bajada={t.origen?.startsWith("Excel") ? `Cargado desde el ${t.origen}` : undefined} />
       <FormularioMesa tema={t} barrios={bs} hoy={hoy()} />
+      {puedeBorrar && <BotonEliminarMesa id={t.id} />}
     </div>
   );
 }
