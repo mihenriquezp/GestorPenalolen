@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-marca-50: #eef5fc;
+  --color-marca-100: #d6e6f7;
+  --color-marca-500: #1f6fb8;
+  --color-marca-600: #175a98;
+  --color-marca-700: #0f3d6e;
+  --color-marca-900: #0a2747;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: #f4f6f9;
+  color: #0f172a;
+}
+
+@utility campo {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-marca-500 focus:ring-2 focus:ring-marca-100;
+}
+@utility etiqueta-campo {
+  @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50;
+}
+@utility btn-primario {
+  @apply btn bg-marca-700 text-white hover:bg-marca-600;
+}
+@utility btn-secundario {
+  @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+}
+@utility btn-peligro {
+  @apply btn border border-rose-200 bg-white text-rose-700 hover:bg-rose-50;
+}
+@utility tarjeta {
+  @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+}
+@utility enlace {
+  @apply text-marca-600 underline-offset-2 hover:underline;
+}
+.leaflet-container {
+  font: inherit;
+}
