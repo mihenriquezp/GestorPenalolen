@@ -1,7 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { contrapartes, tareas } from "@/db/schema";
-import { Encabezado } from "@/components/Encabezado";
 import { FormularioTarea } from "@/components/FormularioTarea";
 import { requerirUsuario } from "@/lib/auth";
 import { responsablePorDefecto } from "@/lib/ajustes";
@@ -29,8 +28,7 @@ export default async function NuevaTarea({ searchParams }: { searchParams: Promi
   const responsableInicial = u.rol === "administrador" ? porDefecto : u.id;
   return (
     <div className="mx-auto max-w-4xl">
-      <Encabezado titulo={padre ? "Nueva subtarea" : "Nueva tarea"} />
-      <FormularioTarea catalogo={{ ...cat, contrapartes: cps }} padre={padre} hoy={hoy()} usuarioId={responsableInicial} />
+      <FormularioTarea titulo={padre ? "Nueva subtarea" : "Nueva tarea"} catalogo={{ ...cat, contrapartes: cps }} padre={padre} hoy={hoy()} usuarioId={responsableInicial} />
     </div>
   );
 }

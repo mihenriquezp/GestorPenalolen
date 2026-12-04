@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { etiquetas, tareaEtiquetas, tareas } from "@/db/schema";
-import { Encabezado } from "@/components/Encabezado";
 import { FormularioTarea } from "@/components/FormularioTarea";
 import { requerirUsuario } from "@/lib/auth";
 import { hoy } from "@/lib/fechas";
@@ -21,8 +20,7 @@ export default async function EditarTarea({ params }: { params: Promise<{ id: st
   ]);
   return (
     <div className="mx-auto max-w-4xl">
-      <Encabezado titulo="Editar tarea" />
-      <FormularioTarea tarea={t} catalogo={cat} etiquetasActuales={ets.map((e) => e.n)} hoy={hoy()} usuarioId={u.id} />
+      <FormularioTarea titulo="Editar tarea" tarea={t} catalogo={cat} etiquetasActuales={ets.map((e) => e.n)} hoy={hoy()} usuarioId={u.id} />
     </div>
   );
 }

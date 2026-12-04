@@ -71,6 +71,7 @@ export const PASOS_TOUR: PasoTour[] = [
     titulo: "Vista por barrio",
     texto: ["Aquí ves cómo va la gestión en cada sector de la comuna, y al entrar a un barrio, todas sus tareas."],
     objetivo: "nav-/barrios",
+    enMenu: true,
   },
   {
     titulo: "Mapa",
