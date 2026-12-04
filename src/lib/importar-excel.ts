@@ -1,10 +1,11 @@
 /**
  * Importa el Excel de tareas del equipo (formato "Tareas GESCOM") a la base de datos.
- * Hojas reconocidas: "Tareas GESCOM", "Task" (histórico), "Mesa de seguridad" y "DIDECO".
+ * Solo se lee la PRIMERA hoja del libro (formato "Tareas GESCOM"). Las demás hojas (Mesa de seguridad,
+ * DIDECO, Task, etc.) se ignoran: son otro tipo de seguimiento.
  * Se usa desde Administración → Importar Excel y desde `npm run importar -- archivo.xlsx`.
  */
 import ExcelJS from "exceljs";
-import { and, eq, inArray, like, notInArray } from "drizzle-orm";
+import { and, eq, inArray, like, notInArray, notLike } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { PLAZO_DEFECTO_DIAS } from "./constantes";
@@ -22,6 +23,10 @@ export type ResultadoImportacion = {
   actualizadas: number;
   /** Tareas ya existentes que se dejaron igual porque alguien las modificó en la app. */
   respetadas: number;
+  /** Nombre de la hoja que se leyó (la primera del libro). */
+  hojaLeida: string;
+  /** Tareas importadas antes desde otras hojas que se eliminaron (opción «limpiarOtrasHojas»). */
+  eliminadasOtrasHojas: number;
   /** Tareas marcadas como finalizadas en la primera columna del Excel (quedan «Resuelto»). */
   finalizadas: number;
 };
@@ -100,11 +105,11 @@ function filaEncabezado(hoja: ExcelJS.Worksheet, debeTener: string): number {
   return 0;
 }
 
-export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opciones: { modo?: ModoImportacion; reemplazar?: boolean; creadoPorId?: number | null; responsablePorDefecto?: number | null } = {}): Promise<ResultadoImportacion> {
+export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opciones: { modo?: ModoImportacion; reemplazar?: boolean; limpiarOtrasHojas?: boolean; creadoPorId?: number | null; responsablePorDefecto?: number | null } = {}): Promise<ResultadoImportacion> {
   const libro = new ExcelJS.Workbook();
   await libro.xlsx.load(contenido as ArrayBuffer);
 
-  const res: ResultadoImportacion = { tareas: 0, porHoja: {}, usuariosCreados: [], contrapartesCreadas: 0, omitidas: 0, actualizadas: 0, respetadas: 0, finalizadas: 0 };
+  const res: ResultadoImportacion = { tareas: 0, porHoja: {}, usuariosCreados: [], contrapartesCreadas: 0, omitidas: 0, actualizadas: 0, respetadas: 0, finalizadas: 0, hojaLeida: "", eliminadasOtrasHojas: 0 };
   const modo: ModoImportacion = opciones.modo ?? (opciones.reemplazar ? "reemplazar" : "agregar");
 
   if (modo === "reemplazar") {
@@ -164,10 +169,20 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
   };
   const nuevas: Nueva[] = [];
 
-  // --- Hojas con formato "Tareas GESCOM" (actual) y "Task" (histórico) ---
-  for (const nombreHoja of ["Tareas GESCOM", "Task"]) {
-    const hoja = libro.getWorksheet(nombreHoja);
-    if (!hoja) continue;
+  // --- Solo la primera hoja (formato "Tareas GESCOM") ---
+  const primera = libro.worksheets[0];
+  if (!primera) throw new Error("El Excel no tiene hojas.");
+  res.hojaLeida = primera.name;
+  if (opciones.limpiarOtrasHojas) {
+    // Borra lo importado antes desde otras hojas (Task, Mesa de seguridad, DIDECO…): ya no se consideran tareas.
+    const borradas = await db
+      .delete(schema.tareas)
+      .where(and(like(schema.tareas.origen, "Excel:%"), notLike(schema.tareas.origen, `Excel: ${primera.name}, fila %`)))
+      .returning({ id: schema.tareas.id });
+    res.eliminadasOtrasHojas = borradas.length;
+  }
+  for (const hoja of [primera]) {
+    const nombreHoja = hoja.name;
     const fe = filaEncabezado(hoja, "Tarea");
     if (!fe) continue;
     const col = columnas(hoja.getRow(fe));
@@ -216,72 +231,6 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
         // El estado descriptivo del Excel (texto libre) queda siempre como nota de la tarea.
         nota: estadoTxt,
         contrapartes: cps,
-      });
-    }
-  }
-
-  // --- Mesa de seguridad ---
-  const mesa = libro.getWorksheet("Mesa de seguridad");
-  if (mesa) {
-    const fe = filaEncabezado(mesa, "Tema") || 1;
-    const col = columnas(mesa.getRow(fe));
-    for (let i = fe + 1; i <= mesa.rowCount; i++) {
-      const r = mesa.getRow(i);
-      const v = (k: string) => (col[normal(k)] ? r.getCell(col[normal(k)]).value : null);
-      const tema = texto(v("Tema"));
-      if (!tema) continue;
-      const f = fecha(v("Fecha")) ?? hoyStr;
-      const accion = texto(v("Acción"));
-      const desc = [accion, texto(v("Descripción"))].filter(Boolean).join("\n\n");
-      nuevas.push({
-        hoja: "Mesa de seguridad",
-        fila: i,
-        datos: {
-          titulo: tema,
-          tema,
-          descripcion: desc || null,
-          tipoId: tipoId("Mesa de seguridad"),
-          estado: "pendiente",
-          importancia: "alta",
-          barrioId: buscarBarrio(texto(v("Sector"))).barrioId,
-          direccion: texto(v("Dirección")),
-          fechaIngreso: f,
-          fechaTermino: sumar(f, PLAZO_DEFECTO_DIAS),
-          creadoPorId: opciones.creadoPorId ?? null,
-        },
-        nota: texto(v("Columna 1")),
-      });
-    }
-  }
-
-  // --- DIDECO ---
-  const dideco = libro.getWorksheet("DIDECO");
-  if (dideco) {
-    const fe = filaEncabezado(dideco, "Tema") || 1;
-    const col = columnas(dideco.getRow(fe));
-    for (let i = fe + 1; i <= dideco.rowCount; i++) {
-      const r = dideco.getRow(i);
-      const v = (k: string) => (col[normal(k)] ? r.getCell(col[normal(k)]).value : null);
-      const tema = texto(v("Tema"));
-      if (!tema) continue;
-      const f = fecha(v("Fecha")) ?? hoyStr;
-      const estadoTxt = texto(v("Estado"));
-      nuevas.push({
-        hoja: "DIDECO",
-        fila: i,
-        datos: {
-          titulo: tema,
-          tema,
-          descripcion: texto(v("Acción")),
-          tipoId: tipoId("DIDECO"),
-          estado: "pendiente",
-          importancia: "media",
-          fechaIngreso: f,
-          fechaTermino: sumar(f, PLAZO_DEFECTO_DIAS),
-          creadoPorId: opciones.creadoPorId ?? null,
-        },
-        nota: estadoTxt,
-        contrapartes: [{ area: "DIDECO" }],
       });
     }
   }

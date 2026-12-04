@@ -23,7 +23,7 @@ el problema, el plazo comprometido y la fecha de cierre, para medir si se resolv
   barrio, tipo, etiqueta), vista por barrio, calendario de plazos, mapa e indicadores (nivel de servicio,
   entrada y salida de requerimientos por mes o semana, tiempos de resolución, por barrio, tipo, tema, responsable
   y etiqueta).
-- **Importador del Excel** del equipo (hojas «Tareas GESCOM», «Task», «Mesa de seguridad» y «DIDECO»).
+- **Importador del Excel** del equipo: solo la primera hoja («Tareas GESCOM»); las demás hojas se ignoran.
 - **Carga de barrios georreferenciados** (GeoJSON) para pintar los polígonos en los mapas.
 
 Tecnología: Next.js 15, Postgres (Neon o Supabase) con Drizzle, Vercel Blob para archivos y Resend para correos.
