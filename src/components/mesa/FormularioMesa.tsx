@@ -40,11 +40,11 @@ export function FormularioMesa({ tema, barrios, hoy }: { tema?: TemaMesa; barrio
         <input name="direccion" defaultValue={tema?.direccion ?? ""} className="campo" placeholder="Calle y número, o esquina" />
       </div>
       <div className="md:col-span-2">
-        <label className="etiqueta-campo">Acción / qué se sabe</label>
+        <label className="etiqueta-campo">Qué pasa / acción</label>
         <textarea name="accion" rows={3} defaultValue={tema?.accion ?? ""} className="campo" />
       </div>
       <div className="md:col-span-2">
-        <label className="etiqueta-campo">Descripción</label>
+        <label className="etiqueta-campo">Detalle</label>
         <textarea name="descripcion" rows={2} defaultValue={tema?.descripcion ?? ""} className="campo" />
       </div>
       <div className="md:col-span-2">
