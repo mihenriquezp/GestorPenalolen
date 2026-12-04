@@ -26,7 +26,7 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
           ordenes={ORDENES}
         />
       </Suspense>
-      <div className="tarjeta overflow-hidden">
+      <div className="tarjeta overflow-hidden" data-tour="lista">
         <ListaTareas tareas={filas} />
       </div>
     </>

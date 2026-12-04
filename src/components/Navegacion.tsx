@@ -29,7 +29,7 @@ export function Navegacion({ esAdmin }: { esAdmin: boolean }) {
   return (
     <nav className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
       {ENLACES.map((e) => (
-        <Link key={e.href} href={e.href} className={clase(e.href)}>
+        <Link key={e.href} href={e.href} className={clase(e.href)} data-tour={`nav-${e.href}`}>
           <span className="w-4 text-center">{e.icono}</span>
           {e.texto}
         </Link>
@@ -40,7 +40,7 @@ export function Navegacion({ esAdmin }: { esAdmin: boolean }) {
             Administración
           </div>
           {ADMIN.map((e) => (
-            <Link key={e.href} href={e.href} className={clase(e.href)}>
+            <Link key={e.href} href={e.href} className={clase(e.href)} data-tour={`nav-${e.href}`}>
               <span className="w-4 text-center">{e.icono}</span>
               {e.texto}
             </Link>

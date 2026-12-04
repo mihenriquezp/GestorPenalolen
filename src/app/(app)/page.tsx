@@ -26,9 +26,9 @@ export default async function Panel() {
   return (
     <>
       <Encabezado titulo={`Hola, ${u.nombre.split(" ")[0]}`} bajada="Lo más urgente primero.">
-        <Link href="/tareas/nueva" className="btn-primario">+ Nueva tarea</Link>
+        <Link href="/tareas/nueva" className="btn-primario" data-tour="nueva-tarea">+ Nueva tarea</Link>
       </Encabezado>
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4" data-tour="cifras">
         {cifras.map((c) => (
           <Link key={c.t} href={c.href} className="tarjeta p-4 hover:ring-2 hover:ring-marca-100">
             <div className={`text-3xl font-bold ${c.c}`}>{c.n}</div>

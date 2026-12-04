@@ -1,0 +1,113 @@
+/**
+ * Pasos del tour guiado. Cada paso puede:
+ * - `ruta`: llevar a la persona a esa página antes de mostrarse.
+ * - `objetivo`: valor de `data-tour` del elemento que se destaca. Si no se encuentra
+ *   (por ejemplo, porque la pantalla es angosta), el paso se muestra al centro.
+ * - `soloAdmin`: mostrarse solo a administradores.
+ */
+export type PasoTour = {
+  titulo: string;
+  texto: string[];
+  ruta?: string;
+  objetivo?: string;
+  soloAdmin?: boolean;
+};
+
+export const PASOS_TOUR: PasoTour[] = [
+  {
+    titulo: "¡Bienvenida y bienvenido! 👋",
+    texto: [
+      "Este es el Gestor Territorial: aquí el equipo registra y sigue las tareas de cada barrio.",
+      "Te mostramos lo principal en un par de minutos. Puedes salir cuando quieras con «Cerrar» o la tecla Esc.",
+    ],
+  },
+  {
+    titulo: "Panel: lo urgente primero",
+    texto: [
+      "Al entrar ves cuántas tareas están vencidas, cuáles vencen pronto, las recién ingresadas y las que tienes a tu cargo.",
+      "Haz clic en cualquiera de estos números para ver esa lista completa.",
+    ],
+    ruta: "/",
+    objetivo: "cifras",
+  },
+  {
+    titulo: "Crear una tarea",
+    texto: [
+      "Con este botón registras una tarea nueva: título, tipo, barrio, importancia (alta, media o baja), responsable y contraparte.",
+      "La fecha de término la define la persona responsable. Si no la cambias, queda en 15 días.",
+    ],
+    ruta: "/",
+    objetivo: "nueva-tarea",
+  },
+  {
+    titulo: "Buscar, filtrar y ordenar",
+    texto: [
+      "En «Tareas» está el listado completo. Usa el buscador y los filtros (estado, barrio, tipo, responsable, plazo…) para encontrar lo que necesitas.",
+      "En «Ordenar por» eliges si ver primero lo que vence antes, lo más importante o lo más reciente.",
+    ],
+    ruta: "/tareas",
+    objetivo: "filtros",
+  },
+  {
+    titulo: "Abrir una tarea y cambiar su estado",
+    texto: [
+      "Haz clic en una tarea para abrirla en una ventana emergente con todo su detalle.",
+      "El menú de la derecha cambia el estado sin abrirla: No iniciado → En gestión interna → Espera contraparte, y se cierra como Resuelto, Fallido o Anulado.",
+    ],
+    ruta: "/tareas",
+    objetivo: "lista",
+  },
+  {
+    titulo: "Adjuntos y correos",
+    texto: [
+      "Dentro de cada tarea (botón «Abrir ficha completa» de la ventana emergente) puedes subir archivos y asociar correos: pega el enlace al correo o adjunta el archivo .eml.",
+      "Ahí también quedan las notas de seguimiento, las subtareas y el historial de cambios.",
+    ],
+  },
+  {
+    titulo: "Vista por barrio",
+    texto: ["Aquí ves cómo va la gestión en cada sector de la comuna, y al entrar a un barrio, todas sus tareas."],
+    objetivo: "nav-/barrios",
+  },
+  {
+    titulo: "Mapa",
+    texto: ["Las tareas que tienen ubicación aparecen en el mapa, con colores según qué tan cerca está su plazo."],
+    objetivo: "nav-/mapa",
+  },
+  {
+    titulo: "Calendario e indicadores",
+    texto: [
+      "«Calendario» muestra las tareas según su fecha de término.",
+      "«Indicadores» resume cuántas tareas entran y salen, y el desempeño por tema y barrio.",
+    ],
+    objetivo: "nav-/calendario",
+  },
+  {
+    titulo: "Contrapartes",
+    texto: [
+      "Es el directorio de vecinos, divisiones municipales e instituciones con las que se coordinan las tareas.",
+      "Si registras una contraparte aquí, después la puedes elegir en cualquier tarea.",
+    ],
+    objetivo: "nav-/contrapartes",
+  },
+  {
+    titulo: "Usuarios (administración)",
+    texto: [
+      "Aquí creas a las personas del equipo y eliges si son Gestor o Administrador.",
+      "Luego cada persona entra a «Crear mi cuenta», confirma su correo y define su contraseña.",
+    ],
+    objetivo: "nav-/admin/usuarios",
+    soloAdmin: true,
+  },
+  {
+    titulo: "Importar Excel (administración)",
+    texto: ["Sube la planilla del equipo (formato «Tareas GESCOM») y las tareas se cargan solas en el sistema."],
+    objetivo: "nav-/admin/importar",
+    soloAdmin: true,
+  },
+  {
+    titulo: "¡Listo!",
+    texto: ["Si quieres repasar, puedes volver a ver este tour cuando quieras con el botón «Ver tour»."],
+    objetivo: "ver-tour",
+  },
+];
