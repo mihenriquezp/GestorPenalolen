@@ -115,7 +115,7 @@ export function VentanaInstalar({
 
   return (
     <div
-      className="fixed inset-0 z-[1200] flex items-end justify-center bg-slate-900/40 p-3 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[1200] flex items-end justify-center bg-slate-900/40 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="instalar-titulo"
