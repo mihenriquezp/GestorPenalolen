@@ -175,6 +175,8 @@ function Recorrido({
   const actual = pasos[paso];
   const [caja, setCaja] = useState<Caja | null>(null);
   const [listo, setListo] = useState(false);
+  // En el celular, algunos elementos están dentro del menú ☰: en ese caso se destaca el botón del menú.
+  const [enMenu, setEnMenu] = useState(false);
   const globo = useRef<HTMLDivElement>(null);
   const [posGlobo, setPosGlobo] = useState<{ top: number; left: number } | null>(null);
   const ultimo = paso === pasos.length - 1;
@@ -188,6 +190,7 @@ function Recorrido({
   useEffect(() => {
     setListo(false);
     setCaja(null);
+    setEnMenu(false);
     if (actual.ruta && ruta !== actual.ruta) return;
     if (!actual.objetivo) {
       setListo(true);
@@ -196,8 +199,18 @@ function Recorrido({
     let el: HTMLElement | null = null;
     let intentos = 0;
     let temporizador: number | undefined;
+    const encontrar = () => {
+      const directo = buscar(actual.objetivo!);
+      if (directo || !actual.enMenu) {
+        setEnMenu(false);
+        return directo;
+      }
+      const menu = buscar("menu-movil");
+      if (menu) setEnMenu(true);
+      return menu;
+    };
     const medir = () => {
-      if (!el || !el.isConnected) el = buscar(actual.objetivo!);
+      if (!el || !el.isConnected || el.getBoundingClientRect().width === 0) el = encontrar();
       if (!el) return setCaja(null);
       const r = el.getBoundingClientRect();
       // Si el elemento es más grande que la pantalla, se destaca solo la parte visible.
@@ -209,7 +222,7 @@ function Recorrido({
       setCaja({ top, left, width: right - left, height: bottom - top });
     };
     const esperar = () => {
-      el = buscar(actual.objetivo!);
+      el = encontrar();
       if (el || intentos++ > 30) {
         if (el) {
           const alto = el.getBoundingClientRect().height > window.innerHeight * 0.6;
@@ -241,7 +254,8 @@ function Recorrido({
     let top: number;
     let left: number;
     // Elementos angostos con espacio a la derecha (como el menú lateral): el globo va al lado.
-    if (caja.width < 260 && caja.left + caja.width + sep + gw <= W - 8) {
+    const altoCentrado = caja.top + caja.height / 2 - gh / 2;
+    if (caja.width < 260 && caja.left + caja.width + sep + gw <= W - 8 && altoCentrado >= 8 && altoCentrado + gh <= H - 8) {
       top = caja.top + caja.height / 2 - gh / 2;
       left = caja.left + caja.width + sep;
     } else if (caja.top + caja.height + sep + gh <= H - 8) {
@@ -305,6 +319,11 @@ function Recorrido({
           {actual.texto.map((t) => (
             <p key={t}>{t}</p>
           ))}
+          {enMenu && (
+            <p className="rounded-lg bg-marca-50 px-3 py-2 text-marca-700">
+              En el celular lo encuentras en el menú <strong>☰</strong> de arriba a la derecha.
+            </p>
+          )}
         </div>
         <div className="mt-4 flex items-center justify-between gap-2">
           <span className="text-xs text-slate-400">{paso + 1} de {pasos.length}</span>

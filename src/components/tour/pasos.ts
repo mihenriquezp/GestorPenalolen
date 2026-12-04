@@ -4,6 +4,8 @@
  * - `objetivo`: valor de `data-tour` del elemento que se destaca. Si no se encuentra
  *   (por ejemplo, porque la pantalla es angosta), el paso se muestra al centro.
  * - `soloAdmin`: mostrarse solo a administradores.
+ * - `enMenu`: en el celular el elemento está dentro del menú ☰ (arriba a la derecha);
+ *   si no está a la vista, se destaca ese botón y se agrega un aviso.
  */
 export type PasoTour = {
   titulo: string;
@@ -11,6 +13,7 @@ export type PasoTour = {
   ruta?: string;
   objetivo?: string;
   soloAdmin?: boolean;
+  enMenu?: boolean;
 };
 
 export const PASOS_TOUR: PasoTour[] = [
@@ -73,6 +76,7 @@ export const PASOS_TOUR: PasoTour[] = [
     titulo: "Mapa",
     texto: ["Las tareas que tienen ubicación aparecen en el mapa, con colores según qué tan cerca está su plazo."],
     objetivo: "nav-/mapa",
+    enMenu: true,
   },
   {
     titulo: "Calendario e indicadores",
@@ -89,6 +93,7 @@ export const PASOS_TOUR: PasoTour[] = [
       "Si registras una contraparte aquí, después la puedes elegir en cualquier tarea.",
     ],
     objetivo: "nav-/contrapartes",
+    enMenu: true,
   },
   {
     titulo: "Usuarios (administración)",
@@ -97,12 +102,14 @@ export const PASOS_TOUR: PasoTour[] = [
       "Luego cada persona entra a «Crear mi cuenta», confirma su correo y define su contraseña.",
     ],
     objetivo: "nav-/admin/usuarios",
+    enMenu: true,
     soloAdmin: true,
   },
   {
     titulo: "Importar Excel (administración)",
     texto: ["Sube la planilla del equipo (formato «Tareas GESCOM») y las tareas se cargan solas en el sistema."],
     objetivo: "nav-/admin/importar",
+    enMenu: true,
     soloAdmin: true,
   },
   {
@@ -112,5 +119,6 @@ export const PASOS_TOUR: PasoTour[] = [
       "Y con «Agregar a inicio» ves cómo dejar el Gestor como app en la pantalla de tu celular.",
     ],
     objetivo: "ver-tour",
+    enMenu: true,
   },
 ];
