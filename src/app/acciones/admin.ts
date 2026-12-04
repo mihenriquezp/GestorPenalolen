@@ -1,10 +1,12 @@
 "use server";
 
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { barrios, tareas, usuarios } from "@/db/schema";
+import { barrios, historial, tareas, usuarios } from "@/db/schema";
+import { fijarResponsablePorDefecto, responsablePorDefecto } from "@/lib/ajustes";
 import { requerirAdmin } from "@/lib/auth";
+import { ESTADOS_CERRADOS } from "@/lib/constantes";
 import { dominioPermitido, normalizarEmail, textoDominios } from "@/lib/correo-dominio";
 import { enviarCorreo, plantillaEnlace } from "@/lib/email";
 import { asignarBarriosPorPunto, extraerPoligonos } from "@/lib/geo";
@@ -152,7 +154,7 @@ export async function importarDesdeExcel(_: EstadoForm, fd: FormData): Promise<E
     const resultado = await importarExcel(db, Buffer.from(await archivo.arrayBuffer()), {
       reemplazar: fd.get("reemplazar") === "on",
       creadoPorId: yo.id,
-      responsablePorDefecto: fd.get("asignarme") === "on" ? yo.id : null,
+      responsablePorDefecto: fd.has("responsableId") ? (Number(fd.get("responsableId")) || null) : await responsablePorDefecto(),
     });
     revalidatePath("/", "layout");
     return { ok: `Se importaron ${resultado.tareas} tareas.`, resultado };
@@ -160,4 +162,41 @@ export async function importarDesdeExcel(_: EstadoForm, fd: FormData): Promise<E
     console.error(e);
     return { error: "No se pudo leer el Excel. Revisa que sea .xlsx y tenga las hojas esperadas." };
   }
+}
+
+/** Define quién queda a cargo de las tareas nuevas o importadas sin responsable. */
+export async function guardarResponsablePorDefecto(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  await requerirAdmin();
+  const id = Number(fd.get("responsableId")) || null;
+  let nombre = "nadie";
+  if (id) {
+    const [u] = await db.select().from(usuarios).where(eq(usuarios.id, id));
+    if (!u || u.estado === "inactivo") return { error: "Esa persona no existe o está desactivada." };
+    nombre = u.nombre;
+  }
+  await fijarResponsablePorDefecto(id);
+  revalidatePath("/", "layout");
+  return { ok: id ? `Listo: las tareas nuevas sin responsable quedarán a cargo de ${nombre}.` : "Listo: las tareas nuevas quedarán sin responsable." };
+}
+
+/** Pasa en bloque las tareas de una persona a otra (queda registrado en el historial de cada tarea). */
+export async function reasignarTareas(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const yo = await requerirAdmin();
+  const desde = Number(fd.get("desdeId")) || null;
+  const hacia = Number(fd.get("haciaId")) || null;
+  if (!desde) return { error: "Elige de quién son las tareas que quieres pasar." };
+  if (desde === hacia) return { error: "Elige dos personas distintas." };
+  const [origen] = await db.select().from(usuarios).where(eq(usuarios.id, desde));
+  const [destino] = hacia ? await db.select().from(usuarios).where(eq(usuarios.id, hacia)) : [];
+  if (!origen || (hacia && !destino)) return { error: "No se encontró a una de las personas." };
+  const condiciones = [eq(tareas.responsableId, desde)];
+  if (fd.get("soloAbiertas") === "on") condiciones.push(notInArray(tareas.estado, ESTADOS_CERRADOS));
+  const ids = (await db.select({ id: tareas.id }).from(tareas).where(and(...condiciones))).map((r) => r.id);
+  if (!ids.length) return { ok: `${origen.nombre} no tiene tareas para pasar.` };
+  await db.update(tareas).set({ responsableId: hacia, actualizadoEn: new Date() }).where(inArray(tareas.id, ids));
+  await db.insert(historial).values(
+    ids.map((tareaId) => ({ tareaId, usuarioId: yo.id, campo: "Responsable", valorAnterior: origen.nombre, valorNuevo: destino?.nombre ?? null })),
+  );
+  revalidatePath("/", "layout");
+  return { ok: `Se pasaron ${ids.length} tarea(s) de ${origen.nombre} a ${destino?.nombre ?? "«sin responsable»"}.` };
 }

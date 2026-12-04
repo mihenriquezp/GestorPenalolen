@@ -36,7 +36,7 @@ export function FormularioTarea({
     contrapartes?: { id: number; area: string; nombre: string | null }[];
   };
   hoy: string;
-  usuarioId: number;
+  usuarioId: number | null;
 }) {
   const [estado, accion, pendiente] = useActionState(guardarTarea, undefined);
   const enviar = useEnvio(accion);
@@ -95,7 +95,7 @@ export function FormularioTarea({
         </div>
         <div>
           <label className="etiqueta-campo">Responsable</label>
-          <select name="responsableId" defaultValue={tarea?.responsableId ?? usuarioId} className="campo">
+          <select name="responsableId" defaultValue={tarea?.responsableId ?? usuarioId ?? ""} className="campo">
             <option value="">Sin responsable</option>
             {catalogo.usuarios.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}
           </select>

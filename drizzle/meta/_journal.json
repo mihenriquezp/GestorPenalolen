@@ -12,8 +12,15 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1796386884954,
-      "tag": "0001_tour",
+      "when": 1796386944160,
+      "tag": "0001_ajustes",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796387300682,
+      "tag": "0002_tour",
       "breakpoints": true
     }
   ]

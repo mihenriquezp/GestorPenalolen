@@ -236,6 +236,13 @@ export const historial = pgTable(
   (t) => [index("historial_tarea_idx").on(t.tareaId)],
 );
 
+/** Ajustes generales del sistema (clave → valor), p. ej. el responsable por defecto. */
+export const ajustes = pgTable("ajustes", {
+  clave: text("clave").primaryKey(),
+  valor: text("valor"),
+  actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Usuario = typeof usuarios.$inferSelect;
 export type Tarea = typeof tareas.$inferSelect;
 export type Barrio = typeof barrios.$inferSelect;

@@ -1,11 +1,12 @@
-import { asc } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { usuarios } from "@/db/schema";
+import { tareas, usuarios } from "@/db/schema";
+import { responsablePorDefecto } from "@/lib/ajustes";
 import { actualizarUsuario } from "@/app/acciones/admin";
 import { Encabezado } from "@/components/Encabezado";
 import { requerirAdmin } from "@/lib/auth";
 import { textoDominios } from "@/lib/correo-dominio";
-import { FormEnlace, FormNuevoUsuario } from "./Formularios";
+import { FormEnlace, FormNuevoUsuario, FormReasignar, FormResponsableDefecto } from "./Formularios";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,15 @@ const ESTADO_U = {
 
 export default async function Usuarios() {
   const yo = await requerirAdmin();
-  const lista = await db.select().from(usuarios).orderBy(asc(usuarios.nombre));
+  const [lista, conteos, porDefecto] = await Promise.all([
+    db.select().from(usuarios).orderBy(asc(usuarios.nombre)),
+    db.select({ id: tareas.responsableId, n: sql<number>`count(*)::int` }).from(tareas).groupBy(tareas.responsableId),
+    responsablePorDefecto(),
+  ]);
+  const nTareas = new Map(conteos.map((c) => [c.id, c.n]));
+  const personas = lista.filter((u) => u.estado !== "inactivo").map((u) => ({ id: u.id, nombre: u.nombre, tareas: nTareas.get(u.id) ?? 0 }));
+  // Sugerencia para el traspaso: si yo (administrador) tengo tareas, pasarlas al responsable por defecto.
+  const desdeSugerido = (nTareas.get(yo.id) ?? 0) > 0 && yo.id !== porDefecto ? yo.id : null;
   return (
     <>
       <Encabezado
@@ -39,7 +48,10 @@ export default async function Usuarios() {
                     {u.cargo && <div className="text-xs text-slate-500">{u.cargo}</div>}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{u.email ?? "—"}</td>
-                  <td className="px-4 py-3 capitalize">{u.rol}</td>
+                  <td className="px-4 py-3 capitalize">
+                    {u.rol}
+                    <div className="text-xs normal-case text-slate-500">{nTareas.get(u.id) ?? 0} tarea(s){u.id === porDefecto ? " · por defecto" : ""}</div>
+                  </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ESTADO_U[u.estado].c}`}>{ESTADO_U[u.estado].t}</span>
                   </td>
@@ -74,7 +86,11 @@ export default async function Usuarios() {
             </tbody>
           </table>
         </div>
-        <FormNuevoUsuario />
+        <div className="space-y-4">
+          <FormNuevoUsuario />
+          <FormResponsableDefecto personas={personas} actual={porDefecto} />
+          <FormReasignar personas={personas} desde={desdeSugerido} hacia={porDefecto} />
+        </div>
       </div>
     </>
   );

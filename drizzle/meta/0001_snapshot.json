@@ -1,5 +1,5 @@
 {
-  "id": "72fa5e88-7a4c-4ee2-8de8-2cf62c69cd74",
+  "id": "9fb61fbf-0ddd-44ec-93d7-98734037e830",
   "prevId": "a1588e17-22ff-4598-8ed8-c09abb66af4c",
   "version": "7",
   "dialect": "postgresql",
@@ -93,6 +93,38 @@
           "onUpdate": "no action"
         }
       },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ajustes": {
+      "name": "ajustes",
+      "schema": "",
+      "columns": {
+        "clave": {
+          "name": "clave",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "valor": {
+          "name": "valor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actualizado_en": {
+          "name": "actualizado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -1161,12 +1193,6 @@
         "email_verificado_en": {
           "name": "email_verificado_en",
           "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tour": {
-          "name": "tour",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
