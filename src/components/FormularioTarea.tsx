@@ -24,7 +24,9 @@ export function FormularioTarea({
   catalogo,
   hoy,
   usuarioId,
+  titulo,
 }: {
+  titulo: string;
   tarea?: Tarea;
   padre?: { id: number; titulo: string; barrioId: number | null; tipoId: number | null; tema: string | null };
   etiquetasActuales?: string[];
@@ -45,9 +47,19 @@ export function FormularioTarea({
   const [terminoTocado, setTerminoTocado] = useState(!!tarea);
   const [est, setEst] = useState<string>(tarea?.estado ?? "pendiente");
   const cerrado = (ESTADOS_CERRADOS as string[]).includes(est);
+  const textoBoton = pendiente ? "Guardando…" : tarea ? "Guardar cambios" : "Crear tarea";
 
   return (
     <form onSubmit={enviar} className="space-y-4">
+      {/* Encabezado con botón para guardar rápido sin bajar hasta el final */}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">{titulo}</h1>
+          {!tarea && <p className="mt-0.5 text-sm text-slate-500">Solo el título es obligatorio; el resto lo puedes completar después.</p>}
+        </div>
+        <button className="btn-primario shrink-0" disabled={pendiente}>{textoBoton}</button>
+      </div>
+      <Mensaje estado={estado} />
       {tarea && <input type="hidden" name="id" value={tarea.id} />}
       {padre && <input type="hidden" name="padreId" value={padre.id} />}
       {padre && (
@@ -59,7 +71,7 @@ export function FormularioTarea({
       <section className="tarjeta grid gap-4 p-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <label className="etiqueta-campo">Título *</label>
-          <input name="titulo" required defaultValue={tarea?.titulo} className="campo text-base" placeholder="¿Qué hay que hacer?" />
+          <input name="titulo" required autoFocus={!tarea} defaultValue={tarea?.titulo} className="campo text-base" placeholder="¿Qué hay que hacer?" />
         </div>
         <div>
           <label className="etiqueta-campo">Tema</label>
@@ -189,7 +201,7 @@ export function FormularioTarea({
 
       <Mensaje estado={estado} />
       <div className="flex gap-2">
-        <button className="btn-primario" disabled={pendiente}>{pendiente ? "Guardando…" : tarea ? "Guardar cambios" : "Crear tarea"}</button>
+        <button className="btn-primario" disabled={pendiente}>{textoBoton}</button>
         <Link href={tarea ? `/tareas/${tarea.id}` : padre ? `/tareas/${padre.id}` : "/tareas"} className="btn-secundario">Cancelar</Link>
       </div>
     </form>
