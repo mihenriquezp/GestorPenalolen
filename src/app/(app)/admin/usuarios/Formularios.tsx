@@ -9,7 +9,7 @@ export function FormNuevoUsuario() {
   const [estado, accion, pendiente] = useActionState(crearUsuario, undefined);
   const enviar = useEnvio(accion);
   return (
-    <form onSubmit={enviar} className="tarjeta h-fit space-y-3 p-5">
+    <form onSubmit={enviar} className="tarjeta h-fit space-y-3 p-4">
       <h2 className="font-semibold">Nuevo usuario</h2>
       <div><label className="etiqueta-campo">Nombre *</label><input name="nombre" required className="campo" placeholder="Pedro González" /></div>
       <div><label className="etiqueta-campo">Cargo</label><input name="cargo" className="campo" placeholder="Gestor territorial Lo Hermida" /></div>

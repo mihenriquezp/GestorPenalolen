@@ -25,7 +25,7 @@ export default async function Usuarios() {
         titulo="Usuarios"
         bajada={`Crea a las personas del equipo. Luego cada una entra a «Crear mi cuenta», elige su nombre, confirma su correo ${textoDominios()} y define su contraseña.`}
       />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <div className="tarjeta overflow-x-auto lg:col-span-2">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
@@ -51,20 +51,20 @@ export default async function Usuarios() {
                           <input type="hidden" name="id" value={u.id} />
                           <input name="nombre" defaultValue={u.nombre} className="campo py-1 text-xs" />
                           <input name="cargo" defaultValue={u.cargo ?? ""} placeholder="Cargo" className="campo py-1 text-xs" />
-                          <button name="accion" value="renombrar" className="btn-secundario w-full py-1 text-xs">Guardar nombre</button>
+                          <input type="hidden" name="accion" value="renombrar" />
+                          <button className="btn-secundario w-full py-1 text-xs">Guardar nombre</button>
                         </form>
-                        <form action={actualizarUsuario} className="flex flex-wrap gap-1">
-                          <input type="hidden" name="id" value={u.id} />
+                        <div className="flex flex-wrap gap-1">
                           {u.rol === "gestor" ? (
-                            <button name="accion" value="rol_admin" className="btn-secundario py-1 text-xs">Hacer administrador</button>
+                            <BotonAccion id={u.id} accion="rol_admin">Hacer administrador</BotonAccion>
                           ) : (
-                            u.id !== yo.id && <button name="accion" value="rol_gestor" className="btn-secundario py-1 text-xs">Hacer gestor</button>
+                            u.id !== yo.id && <BotonAccion id={u.id} accion="rol_gestor">Hacer gestor</BotonAccion>
                           )}
-                          {u.estado === "pendiente" && <button name="accion" value="liberar" className="btn-secundario py-1 text-xs">Liberar usuario</button>}
-                          {u.estado !== "inactivo" && u.id !== yo.id && <button name="accion" value="desactivar" className="btn-peligro py-1 text-xs">Desactivar</button>}
-                          {u.estado === "inactivo" && <button name="accion" value="reactivar" className="btn-secundario py-1 text-xs">Reactivar</button>}
-                          {u.estado !== "activo" && u.id !== yo.id && <button name="accion" value="eliminar" className="btn-peligro py-1 text-xs" title="Solo si no tiene tareas asignadas">Eliminar</button>}
-                        </form>
+                          {u.estado === "pendiente" && <BotonAccion id={u.id} accion="liberar">Liberar usuario</BotonAccion>}
+                          {u.estado !== "inactivo" && u.id !== yo.id && <BotonAccion id={u.id} accion="desactivar" peligro>Desactivar</BotonAccion>}
+                          {u.estado === "inactivo" && <BotonAccion id={u.id} accion="reactivar">Reactivar</BotonAccion>}
+                          {u.estado !== "activo" && u.id !== yo.id && <BotonAccion id={u.id} accion="eliminar" peligro title="Solo si no tiene tareas asignadas">Eliminar</BotonAccion>}
+                        </div>
                         {u.email && u.estado !== "inactivo" && <FormEnlace id={u.id} activo={u.estado === "activo"} />}
                       </div>
                     </details>
@@ -77,5 +77,16 @@ export default async function Usuarios() {
         <FormNuevoUsuario />
       </div>
     </>
+  );
+}
+
+/** Un formulario por botón: así la acción elegida siempre llega al servidor. */
+function BotonAccion({ id, accion, peligro, title, children }: { id: number; accion: string; peligro?: boolean; title?: string; children: React.ReactNode }) {
+  return (
+    <form action={actualizarUsuario}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="accion" value={accion} />
+      <button title={title} className={`${peligro ? "btn-peligro" : "btn-secundario"} py-1 text-xs`}>{children}</button>
+    </form>
   );
 }

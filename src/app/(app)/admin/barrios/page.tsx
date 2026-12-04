@@ -18,8 +18,8 @@ export default async function AdminBarrios() {
   return (
     <>
       <Encabezado titulo="Barrios y mapa" bajada="Edita los barrios (código, nombre, alias usados en el Excel) y carga sus polígonos georreferenciados." />
-      <div className="grid gap-6 xl:grid-cols-2">
-        <div className="space-y-6">
+      <div className="grid gap-4 xl:grid-cols-2">
+        <div className="space-y-4">
           <div className="tarjeta overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">

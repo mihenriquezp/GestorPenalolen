@@ -23,7 +23,7 @@ export function Navegacion({ esAdmin }: { esAdmin: boolean }) {
   const ruta = usePathname();
   const activo = (h: string) => (h === "/" ? ruta === "/" : ruta.startsWith(h));
   const clase = (h: string) =>
-    `flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
+    `flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
       activo(h) ? "bg-white/15 text-white" : "text-marca-100 hover:bg-white/10 hover:text-white"
     }`;
   return (

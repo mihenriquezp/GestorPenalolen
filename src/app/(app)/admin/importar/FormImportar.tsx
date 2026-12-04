@@ -7,7 +7,7 @@ import { Mensaje } from "@/components/Mensaje";
 export function FormImportar() {
   const [estado, accion, pendiente] = useActionState(importarDesdeExcel, undefined);
   return (
-    <form action={accion} className="tarjeta space-y-4 p-5">
+    <form action={accion} className="tarjeta space-y-4 p-4">
       <input type="file" name="archivo" accept=".xlsx" required className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-marca-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-marca-700" />
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="asignarme" defaultChecked /> Asignarme las tareas que no tienen «Gestor a cargo»</label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="reemplazar" /> Borrar antes lo importado anteriormente desde Excel (evita duplicados)</label>

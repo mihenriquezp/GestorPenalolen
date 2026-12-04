@@ -1,13 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-marca-50: #eef5fc;
-  --color-marca-100: #d6e6f7;
-  --color-marca-500: #1f6fb8;
-  --color-marca-600: #175a98;
-  --color-marca-700: #0f3d6e;
-  --color-marca-900: #0a2747;
+  /* Colores del logo municipal: azul marino #222858, azul #0450c0, naranjo #ff8500 */
+  --color-marca-50: #eef3fd;
+  --color-marca-100: #d5e1f8;
+  --color-marca-500: #0450c0;
+  --color-marca-600: #0a46a3;
+  --color-marca-700: #222858;
+  --color-marca-900: #191d42;
+  --color-acento-500: #ff8500;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Letra base más pequeña (14 px en vez de 16 px): todo el sitio se ve con menos "zoom". */
+html {
+  font-size: 87.5%;
 }
 
 body {
@@ -22,7 +29,7 @@ body {
   @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50;
 }
 @utility btn-primario {
   @apply btn bg-marca-700 text-white hover:bg-marca-600;

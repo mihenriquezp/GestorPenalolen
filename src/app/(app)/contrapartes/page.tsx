@@ -23,7 +23,7 @@ export default async function Contrapartes({ searchParams }: { searchParams: Pro
   return (
     <>
       <Encabezado titulo="Directorio de contrapartes" bajada="Vecinos, divisiones municipales e instituciones con las que se coordinan las tareas." />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <div className="tarjeta overflow-hidden lg:col-span-2">
           <form className="border-b border-slate-100 p-3">
             <input name="q" defaultValue={q} className="campo" placeholder="Buscar por área, nombre o contacto…" />
@@ -61,7 +61,7 @@ export default async function Contrapartes({ searchParams }: { searchParams: Pro
             </tbody>
           </table>
         </div>
-        <form action={guardarContraparte} className="tarjeta h-fit space-y-3 p-5">
+        <form action={guardarContraparte} className="tarjeta h-fit space-y-3 p-4">
           <h2 className="font-semibold">Nueva contraparte</h2>
           <div><label className="etiqueta-campo">Área o contraparte *</label><input name="area" required className="campo" placeholder="DOM, Vecino/a, Aguas Andinas…" /></div>
           <div><label className="etiqueta-campo">Nombre</label><input name="nombre" className="campo" /></div>

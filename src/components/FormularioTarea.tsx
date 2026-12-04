@@ -47,7 +47,7 @@ export function FormularioTarea({
   const cerrado = (ESTADOS_CERRADOS as string[]).includes(est);
 
   return (
-    <form onSubmit={enviar} className="space-y-6">
+    <form onSubmit={enviar} className="space-y-4">
       {tarea && <input type="hidden" name="id" value={tarea.id} />}
       {padre && <input type="hidden" name="padreId" value={padre.id} />}
       {padre && (
@@ -56,7 +56,7 @@ export function FormularioTarea({
         </p>
       )}
 
-      <section className="tarjeta grid gap-4 p-5 md:grid-cols-2">
+      <section className="tarjeta grid gap-4 p-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <label className="etiqueta-campo">Título *</label>
           <input name="titulo" required defaultValue={tarea?.titulo} className="campo text-base" placeholder="¿Qué hay que hacer?" />
@@ -124,7 +124,7 @@ export function FormularioTarea({
         )}
       </section>
 
-      <section className="tarjeta grid gap-4 p-5 md:grid-cols-4">
+      <section className="tarjeta grid gap-4 p-4 md:grid-cols-4">
         <h3 className="font-semibold md:col-span-4">Fechas</h3>
         <div>
           <label className="etiqueta-campo">Ingreso del requerimiento</label>
@@ -164,7 +164,7 @@ export function FormularioTarea({
         </div>
       </section>
 
-      <section className="tarjeta grid gap-4 p-5 md:grid-cols-2">
+      <section className="tarjeta grid gap-4 p-4 md:grid-cols-2">
         <h3 className="font-semibold md:col-span-2">Ubicación</h3>
         <div>
           <label className="etiqueta-campo">Barrio</label>
@@ -182,7 +182,7 @@ export function FormularioTarea({
         </div>
       </section>
 
-      <section className="tarjeta p-5">
+      <section className="tarjeta p-4">
         <label className="etiqueta-campo">Resultado</label>
         <textarea name="resultado" rows={3} defaultValue={tarea?.resultado ?? ""} className="campo" placeholder="¿Qué se logró? ¿Cómo se cerró?" />
       </section>

@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { accionLogout } from "@/app/acciones/auth";
 import { Navegacion } from "@/components/Navegacion";
+import { ProveedorModalTarea } from "@/components/tarea/ModalTarea";
 import { requerirUsuario } from "@/lib/auth";
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const u = await requerirUsuario();
   return (
     <div className="lg:flex">
-      <aside className="bg-marca-900 px-3 py-3 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:py-5">
-        <Link href="/" className="mb-3 flex items-center gap-2 px-3 text-white lg:mb-6">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 font-bold">✓</span>
-          <span className="leading-tight">
-            <span className="block text-sm font-bold">Gestor Territorial</span>
-            <span className="block text-xs text-marca-100">Peñalolén</span>
+      <aside className="border-t-4 border-acento-500 bg-marca-900 px-3 py-3 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-52 lg:shrink-0 lg:flex-col lg:py-5">
+        <Link href="/" className="mb-3 flex items-center gap-3 px-2 text-white lg:mb-5 lg:flex-col lg:items-stretch lg:gap-2">
+          <span className="block shrink-0 rounded-lg bg-white px-2 py-1.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-penalolen.png" alt="Municipalidad de Peñalolén" className="h-9 w-auto lg:mx-auto lg:h-auto lg:w-full" />
           </span>
+          <span className="block text-sm font-bold leading-tight lg:px-1">Gestor Territorial</span>
         </Link>
         <Navegacion esAdmin={u.rol === "administrador"} />
         <form action={accionLogout} className="mt-2 flex items-center justify-between px-3 text-xs text-marca-100 lg:hidden">
@@ -28,7 +29,9 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
           </form>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 p-4 lg:p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-3 lg:p-4">
+        <ProveedorModalTarea>{children}</ProveedorModalTarea>
+      </main>
     </div>
   );
 }
