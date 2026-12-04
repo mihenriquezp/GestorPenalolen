@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BotonCerrar } from "@/components/BotonCerrar";
 import { createContext, useCallback, useContext, useEffect, useState, useTransition, type MouseEvent, type ReactNode } from "react";
 import { agregarNotaRapida, resumenTarea, type ResumenTarea } from "@/app/acciones/tareas";
 import { formatoFecha, formatoFechaHora } from "@/lib/fechas";
@@ -97,17 +98,15 @@ function Modal({ id, cerrar }: { id: number; cerrar: () => void }) {
       aria-modal="true"
     >
       <div className="tarjeta w-full max-w-2xl shadow-xl">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <div className="min-w-0">
+        <div className="flex items-start gap-3 border-b border-slate-100 px-4 py-3">
+          <BotonCerrar onClick={cerrar} />
+          <div className="min-w-0 flex-1">
             <div className="text-xs text-slate-400">
               #{id}
               {datos?.padre && <> · Subtarea de <Link href={`/tareas/${datos.padre.id}`} className="enlace" onClick={cerrar}>{datos.padre.titulo}</Link></>}
             </div>
             <h2 className="text-base font-bold leading-snug">{datos?.titulo ?? (datos === null ? "No se encontró la tarea" : "Cargando…")}</h2>
           </div>
-          <button type="button" onClick={cerrar} className="-mr-1 rounded-md px-2 py-0.5 text-lg leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Cerrar">
-            ×
-          </button>
         </div>
 
         {datos && (
