@@ -154,12 +154,19 @@ export async function importarDesdeExcel(_: EstadoForm, fd: FormData): Promise<E
     const resultado = await importarExcel(db, Buffer.from(await archivo.arrayBuffer()), {
       modo: (["actualizar", "reemplazar", "agregar"] as const).find((m) => m === fd.get("modo")) ?? "actualizar",
       limpiarOtrasHojas: fd.get("limpiarOtrasHojas") === "on",
+      mesaSeguridad: fd.get("mesaSeguridad") === "on",
       creadoPorId: yo.id,
       responsablePorDefecto: fd.has("responsableId") ? (Number(fd.get("responsableId")) || null) : await responsablePorDefecto(),
     });
     revalidatePath("/", "layout");
     const borradas = resultado.eliminadasOtrasHojas ? ` Se eliminaron ${resultado.eliminadasOtrasHojas} tareas que venían de otras hojas.` : "";
-    return { ok: `Hoja «${resultado.hojaLeida}»: ${resultado.tareas} tareas nuevas y ${resultado.actualizadas} actualizadas.${borradas}`, resultado };
+    const m = resultado.mesa;
+    const mesa = !m
+      ? ""
+      : m.hoja
+        ? ` Mesa de seguridad: ${m.nuevos} temas nuevos y ${m.actualizados} actualizados.`
+        : " No se encontró la hoja «Mesa de seguridad».";
+    return { ok: `Hoja «${resultado.hojaLeida}»: ${resultado.tareas} tareas nuevas y ${resultado.actualizadas} actualizadas.${borradas}${mesa}`, resultado };
   } catch (e) {
     console.error(e);
     return { error: "No se pudo leer el Excel. Revisa que sea .xlsx y tenga las hojas esperadas." };

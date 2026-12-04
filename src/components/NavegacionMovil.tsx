@@ -26,6 +26,7 @@ const OTRAS = [
   { href: "/mapa", texto: "Mapa", icono: "⌖" },
   { href: "/kpis", texto: "Indicadores", icono: "▲" },
   { href: "/contrapartes", texto: "Contrapartes", icono: "☏" },
+  { href: "/mesa-seguridad", texto: "Mesa de seguridad", icono: "⛨" },
 ];
 
 const ADMIN = [

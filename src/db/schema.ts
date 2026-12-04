@@ -240,8 +240,41 @@ export const ajustes = pgTable("ajustes", {
   actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Mesa de seguridad: seguimiento aparte de las tareas (hoja «Mesa de seguridad» del Excel).
+ * Cada fila es un tema o caso revisado en la mesa, con su sector, dirección y seguimiento.
+ */
+export const mesaSeguridad = pgTable(
+  "mesa_seguridad",
+  {
+    id: serial("id").primaryKey(),
+    /** Fecha de la mesa en que se trató el tema. */
+    fecha: date("fecha", { mode: "string" }),
+    tema: text("tema").notNull(),
+    /** Qué se acordó o qué se sabe (columna «Acción» del Excel). */
+    accion: text("accion"),
+    barrioId: integer("barrio_id").references(() => barrios.id, { onDelete: "set null" }),
+    /** Sector tal como venía escrito, si no se reconoció como barrio. */
+    sector: text("sector"),
+    direccion: text("direccion"),
+    descripcion: text("descripcion"),
+    /** Comentario de seguimiento (columna sin nombre «Columna 1» del Excel). */
+    seguimiento: text("seguimiento"),
+    estado: estadoTareaEnum("estado").notNull().default("pendiente"),
+    fechaCierre: date("fecha_cierre", { mode: "string" }),
+    /** true cuando alguien lo modificó en la app: la reimportación ya no pisa sus textos. */
+    editado: boolean("editado").notNull().default(false),
+    origen: text("origen"),
+    creadoPorId: integer("creado_por_id").references(() => usuarios.id, { onDelete: "set null" }),
+    creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+    actualizadoEn: timestamp("actualizado_en", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("mesa_seguridad_fecha_idx").on(t.fecha), index("mesa_seguridad_estado_idx").on(t.estado)],
+);
+
 export type Usuario = typeof usuarios.$inferSelect;
 export type Tarea = typeof tareas.$inferSelect;
+export type TemaMesa = typeof mesaSeguridad.$inferSelect;
 export type Barrio = typeof barrios.$inferSelect;
 export type EstadoTarea = (typeof estadoTareaEnum.enumValues)[number];
 export type Importancia = (typeof importanciaEnum.enumValues)[number];
