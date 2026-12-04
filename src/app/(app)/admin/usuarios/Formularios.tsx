@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { crearUsuario, generarEnlace } from "@/app/acciones/admin";
+import { crearUsuario, generarEnlace, guardarResponsablePorDefecto, reasignarTareas } from "@/app/acciones/admin";
 import { useEnvio } from "@/components/useEnvio";
 import { Mensaje } from "@/components/Mensaje";
 
@@ -39,6 +39,54 @@ export function FormEnlace({ id, activo }: { id: number; activo: boolean }) {
       </button>
       {estado?.ok && <p className="break-all rounded bg-emerald-50 p-2 text-[11px] text-emerald-800 select-all">{estado.ok}</p>}
       {estado?.error && <Mensaje estado={estado} />}
+    </form>
+  );
+}
+
+type Persona = { id: number; nombre: string; tareas: number };
+
+export function FormResponsableDefecto({ personas, actual }: { personas: Persona[]; actual: number | null }) {
+  const [estado, accion, pendiente] = useActionState(guardarResponsablePorDefecto, undefined);
+  const enviar = useEnvio(accion);
+  return (
+    <form onSubmit={enviar} className="tarjeta space-y-3 p-4">
+      <h2 className="font-semibold">Responsable por defecto</h2>
+      <p className="text-sm text-slate-600">
+        Las tareas nuevas y las importadas desde Excel sin «Gestor a cargo» quedan a nombre de esta persona.
+      </p>
+      <select name="responsableId" defaultValue={actual ?? ""} className="campo">
+        <option value="">Sin responsable</option>
+        {personas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+      </select>
+      <Mensaje estado={estado} />
+      <button className="btn-primario w-full" disabled={pendiente}>Guardar</button>
+    </form>
+  );
+}
+
+export function FormReasignar({ personas, desde, hacia }: { personas: Persona[]; desde: number | null; hacia: number | null }) {
+  const [estado, accion, pendiente] = useActionState(reasignarTareas, undefined);
+  const enviar = useEnvio(accion);
+  return (
+    <form onSubmit={enviar} className="tarjeta space-y-3 p-4">
+      <h2 className="font-semibold">Pasar tareas de una persona a otra</h2>
+      <div>
+        <label className="etiqueta-campo">Tareas de</label>
+        <select name="desdeId" defaultValue={desde ?? ""} required className="campo">
+          <option value="" disabled>Elige…</option>
+          {personas.map((p) => <option key={p.id} value={p.id}>{p.nombre} ({p.tareas})</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="etiqueta-campo">Pasarlas a</label>
+        <select name="haciaId" defaultValue={hacia ?? ""} className="campo">
+          <option value="">Sin responsable</option>
+          {personas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+        </select>
+      </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="soloAbiertas" /> Solo las tareas abiertas (no cerradas)</label>
+      <Mensaje estado={estado} />
+      <button className="btn-primario w-full" disabled={pendiente}>{pendiente ? "Pasando…" : "Pasar tareas"}</button>
     </form>
   );
 }

@@ -2,10 +2,13 @@ export const maxDuration = 60;
 
 import { Encabezado } from "@/components/Encabezado";
 import { requerirAdmin } from "@/lib/auth";
+import { responsablePorDefecto } from "@/lib/ajustes";
+import { catalogos } from "@/lib/tareas";
 import { FormImportar } from "./FormImportar";
 
 export default async function Importar() {
   await requerirAdmin();
+  const [{ usuarios }, porDefecto] = await Promise.all([catalogos(), responsablePorDefecto()]);
   return (
     <div className="max-w-3xl">
       <Encabezado titulo="Importar Excel" bajada="Carga las tareas desde la planilla del equipo (formato «Tareas GESCOM»)." />
@@ -21,7 +24,7 @@ export default async function Importar() {
           Las personas de «Gestor a cargo» se crean como usuarios disponibles, y «Asociados» queda como contraparte.
         </p>
       </div>
-      <FormImportar />
+      <FormImportar usuarios={usuarios} porDefecto={porDefecto} />
     </div>
   );
 }
