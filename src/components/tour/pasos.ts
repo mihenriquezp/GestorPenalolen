@@ -107,7 +107,10 @@ export const PASOS_TOUR: PasoTour[] = [
   },
   {
     titulo: "¡Listo!",
-    texto: ["Si quieres repasar, puedes volver a ver este tour cuando quieras con el botón «Ver tour»."],
+    texto: [
+      "Si quieres repasar, puedes volver a ver este tour cuando quieras con el botón «Ver tour».",
+      "Y con «Agregar a inicio» ves cómo dejar el Gestor como app en la pantalla de tu celular.",
+    ],
     objetivo: "ver-tour",
   },
 ];

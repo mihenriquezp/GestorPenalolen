@@ -3,23 +3,49 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { guardarPreferenciaTour } from "@/app/acciones/tour";
+import { debeOfrecerInstalar, type EventoInstalacion, VentanaInstalar } from "./Instalar";
 import { PASOS_TOUR } from "./pasos";
 
 const CLAVE_AHORA_NO = "tour-ahora-no";
 
-const Contexto = createContext<{ iniciar: () => void } | null>(null);
+const Contexto = createContext<{ iniciar: () => void; abrirInstalar: () => void } | null>(null);
 
 /**
  * Tour guiado opcional.
  * - Si la persona aún no ha respondido (`ofrecer`), al entrar se le pregunta si quiere el tour.
  *   «Ahora no» lo oculta hasta su próxima sesión del navegador; «No volver a mostrar» lo guarda en su usuario.
  * - El botón «Ver tour» (BotonVerTour) lo inicia en cualquier momento.
+ * - En iPhone/iPad y Android (si no se abrió ya como app) se explica, una vez terminado lo anterior,
+ *   cómo agregar el Gestor a la pantalla de inicio. También se abre con BotonInstalar.
  */
 export function ProveedorTour({ esAdmin, ofrecer, children }: { esAdmin: boolean; ofrecer: boolean; children: React.ReactNode }) {
   const pasos = useMemo(() => PASOS_TOUR.filter((p) => esAdmin || !p.soloAdmin), [esAdmin]);
   const [paso, setPaso] = useState<number | null>(null);
   const [oferta, setOferta] = useState(false);
   const guardado = useRef(false);
+  const [instalar, setInstalar] = useState<null | "auto" | "manual">(null);
+  const [puedeAutoInstalar, setPuedeAutoInstalar] = useState(false);
+  const [eventoAndroid, setEventoAndroid] = useState<EventoInstalacion | null>(null);
+
+  useEffect(() => {
+    setPuedeAutoInstalar(debeOfrecerInstalar());
+    const alPoder = (e: Event) => {
+      e.preventDefault();
+      setEventoAndroid(e as EventoInstalacion);
+    };
+    window.addEventListener("beforeinstallprompt", alPoder);
+    return () => window.removeEventListener("beforeinstallprompt", alPoder);
+  }, []);
+
+  // El aviso de pantalla de inicio espera a que no haya otra ventana del tour abierta.
+  useEffect(() => {
+    if (!puedeAutoInstalar || oferta || paso !== null) return;
+    const t = window.setTimeout(() => {
+      setPuedeAutoInstalar(false);
+      setInstalar("auto");
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [puedeAutoInstalar, oferta, paso]);
 
   useEffect(() => {
     if (!ofrecer) return;
@@ -36,7 +62,10 @@ export function ProveedorTour({ esAdmin, ofrecer, children }: { esAdmin: boolean
     guardarPreferenciaTour(valor).catch(() => {});
   }, []);
 
+  const abrirInstalar = useCallback(() => setInstalar("manual"), []);
+
   const iniciar = useCallback(() => {
+    setInstalar(null);
     setOferta(false);
     setPaso(0);
   }, []);
@@ -48,7 +77,7 @@ export function ProveedorTour({ esAdmin, ofrecer, children }: { esAdmin: boolean
   }, [ofrecer, guardar]);
 
   return (
-    <Contexto.Provider value={{ iniciar }}>
+    <Contexto.Provider value={{ iniciar, abrirInstalar }}>
       {children}
       {oferta && (
         <Oferta
@@ -65,6 +94,9 @@ export function ProveedorTour({ esAdmin, ofrecer, children }: { esAdmin: boolean
           }}
         />
       )}
+      {instalar && paso === null && !oferta && (
+        <VentanaInstalar automatica={instalar === "auto"} eventoAndroid={eventoAndroid} onCerrar={() => setInstalar(null)} />
+      )}
       {paso !== null && <Recorrido pasos={pasos} paso={paso} setPaso={setPaso} onTerminar={terminar} />}
     </Contexto.Provider>
   );
@@ -77,6 +109,17 @@ export function BotonVerTour({ className }: { className?: string }) {
     <button type="button" data-tour="ver-tour" onClick={() => ctx?.iniciar()} className={className}>
       <span className="w-4 text-center">?</span>
       Ver tour
+    </button>
+  );
+}
+
+/** Botón para ver cómo agregar el Gestor a la pantalla de inicio del celular. */
+export function BotonInstalar({ className }: { className?: string }) {
+  const ctx = useContext(Contexto);
+  return (
+    <button type="button" data-tour="instalar" onClick={() => ctx?.abrirInstalar()} className={className}>
+      <span className="w-4 text-center">📱</span>
+      Agregar a inicio
     </button>
   );
 }

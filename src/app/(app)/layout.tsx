@@ -2,7 +2,7 @@ import Link from "next/link";
 import { accionLogout } from "@/app/acciones/auth";
 import { Navegacion } from "@/components/Navegacion";
 import { ProveedorModalTarea } from "@/components/tarea/ModalTarea";
-import { BotonVerTour, ProveedorTour } from "@/components/tour/Tour";
+import { BotonInstalar, BotonVerTour, ProveedorTour } from "@/components/tour/Tour";
 import { requerirUsuario } from "@/lib/auth";
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
@@ -21,10 +21,12 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
           </Link>
           <Navegacion esAdmin={esAdmin} />
           <BotonVerTour className="mt-1 hidden w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-medium text-marca-100 transition hover:bg-white/10 hover:text-white lg:mt-4 lg:flex" />
+          <BotonInstalar className="hidden w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-medium text-marca-100 transition hover:bg-white/10 hover:text-white lg:flex" />
           <form action={accionLogout} className="mt-2 flex items-center justify-between px-3 text-xs text-marca-100 lg:hidden">
             <span>{u.nombre}</span>
             <span className="flex items-center gap-3">
-              <BotonVerTour className="flex items-center gap-1 underline" />
+              <BotonInstalar className="flex items-center gap-1 underline" />
+            <BotonVerTour className="flex items-center gap-1 underline" />
               <button className="underline">Cerrar sesión</button>
             </span>
           </form>
