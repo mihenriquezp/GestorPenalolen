@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -26,6 +26,7 @@ import { ESTADOS, ESTADOS_CERRADOS, infoEstado, infoImportancia } from "@/lib/co
 import { hoy, plazoPorDefecto } from "@/lib/fechas";
 import { barrioDePunto } from "@/lib/geo";
 import { registrar } from "@/lib/historial";
+import { columnasListado } from "@/lib/tareas";
 import type { EstadoForm } from "./auth";
 
 const txt = (fd: FormData, k: string) => {
@@ -133,19 +134,68 @@ export async function guardarTarea(_: EstadoForm, fd: FormData): Promise<EstadoF
   redirect(`/tareas/${datos.padreId && !id ? datos.padreId : tareaId}`);
 }
 
-export async function cambiarEstado(fd: FormData) {
+export type ResultadoEstado = { ok: true; estado: EstadoTarea } | { ok: false; error: string };
+
+/**
+ * Cambia el estado de una tarea. Se llama directamente desde los botones (no con
+ * un <form> con varios botones, porque el valor del botón apretado no llegaba al servidor).
+ */
+export async function fijarEstado(id: number, estado: EstadoTarea): Promise<ResultadoEstado> {
   const u = await requerirUsuario();
-  const id = Number(fd.get("id"));
-  const estado = String(fd.get("estado")) as EstadoTarea;
-  if (!ESTADOS.some((e) => e.valor === estado)) return;
+  if (!Number.isInteger(id) || !ESTADOS.some((e) => e.valor === estado)) return { ok: false, error: "Estado no válido." };
   const [antes] = await db.select().from(tareas).where(eq(tareas.id, id));
-  if (!antes || antes.estado === estado) return;
+  if (!antes) return { ok: false, error: "La tarea ya no existe." };
+  if (antes.estado === estado) return { ok: true, estado };
   const cerrado = ESTADOS_CERRADOS.includes(estado);
   const fechaCierre = cerrado ? (antes.fechaCierre ?? hoy()) : null;
   await db.update(tareas).set({ estado, fechaCierre, actualizadoEn: new Date() }).where(eq(tareas.id, id));
   await registrar(id, u.id, "Estado", infoEstado(antes.estado).etiqueta, infoEstado(estado).etiqueta);
   if (antes.fechaCierre !== fechaCierre) await registrar(id, u.id, "Fecha de cierre", antes.fechaCierre, fechaCierre);
   revalidatePath("/", "layout");
+  return { ok: true, estado };
+}
+
+/** Datos para la ventana emergente (pop-up) de una tarea. */
+export async function resumenTarea(id: number) {
+  await requerirUsuario();
+  if (!Number.isInteger(id)) return null;
+  const [fila] = await db
+    .select({ ...columnasListado, descripcion: tareas.descripcion, resultado: tareas.resultado, origen: tareas.origen })
+    .from(tareas)
+    .leftJoin(barrios, eq(barrios.id, tareas.barrioId))
+    .leftJoin(tiposTarea, eq(tiposTarea.id, tareas.tipoId))
+    .leftJoin(usuarios, eq(usuarios.id, tareas.responsableId))
+    .where(eq(tareas.id, id));
+  if (!fila) return null;
+  const [padre, ultimasNotas, cps] = await Promise.all([
+    fila.padreId ? db.select({ id: tareas.id, titulo: tareas.titulo }).from(tareas).where(eq(tareas.id, fila.padreId)).then((r) => r[0] ?? null) : null,
+    db
+      .select({ id: notas.id, texto: notas.texto, creadoEn: notas.creadoEn, autor: usuarios.nombre })
+      .from(notas)
+      .leftJoin(usuarios, eq(usuarios.id, notas.autorId))
+      .where(eq(notas.tareaId, id))
+      .orderBy(desc(notas.creadoEn))
+      .limit(3),
+    db
+      .select({ area: contrapartes.area, nombre: contrapartes.nombre })
+      .from(tareaContrapartes)
+      .innerJoin(contrapartes, eq(contrapartes.id, tareaContrapartes.contraparteId))
+      .where(eq(tareaContrapartes.tareaId, id)),
+  ]);
+  return { ...fila, padre, notas: ultimasNotas, contrapartes: cps };
+}
+
+export type ResumenTarea = NonNullable<Awaited<ReturnType<typeof resumenTarea>>>;
+
+/** Nota rápida desde la ventana emergente. */
+export async function agregarNotaRapida(tareaId: number, texto: string): Promise<boolean> {
+  const u = await requerirUsuario();
+  const limpio = texto.trim();
+  if (!Number.isInteger(tareaId) || !limpio) return false;
+  await db.insert(notas).values({ tareaId, autorId: u.id, texto: limpio });
+  await db.update(tareas).set({ actualizadoEn: new Date() }).where(eq(tareas.id, tareaId));
+  revalidatePath(`/tareas/${tareaId}`);
+  return true;
 }
 
 export async function eliminarTarea(fd: FormData) {

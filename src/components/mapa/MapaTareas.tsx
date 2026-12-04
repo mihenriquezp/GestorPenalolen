@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { CircleMarker, GeoJSON, MapContainer, Popup, TileLayer, Tooltip } from "react-leaflet";
 import { CENTRO_MAPA } from "@/lib/constantes";
+import { EnlaceTarea } from "../tarea/ModalTarea";
 
 export type PuntoMapa = {
   id: number;
@@ -60,7 +61,7 @@ export default function MapaTareas({
             pathOptions={{ color: "#fff", weight: 1.5, fillColor: p.color, fillOpacity: 0.95 }}
           >
             <Popup>
-              <a href={`/tareas/${p.id}`} style={{ fontWeight: 600 }}>{p.titulo}</a>
+              <EnlaceTarea id={p.id} className="font-semibold">{p.titulo}</EnlaceTarea>
               <div>{p.detalle}</div>
             </Popup>
           </CircleMarker>

@@ -48,7 +48,7 @@ export default async function Barrios() {
           const cerradas = ESTADOS.filter((e) => e.cerrado).reduce((s, e) => s + (b.estados[e.valor] ?? 0), 0);
           const k = kpi.get(codigo);
           return (
-            <Link key={codigo} href={`/barrios/${codigo}`} className="tarjeta block p-5 hover:ring-2 hover:ring-marca-100">
+            <Link key={codigo} href={`/barrios/${codigo}`} className="tarjeta block p-4 hover:ring-2 hover:ring-marca-100">
               <div className="mb-3 flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full" style={{ background: b.color }} />
                 <h2 className="font-semibold">{b.nombre}</h2>

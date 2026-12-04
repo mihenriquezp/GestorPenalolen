@@ -20,7 +20,6 @@ import {
 import {
   agregarDependencia,
   agregarNota,
-  cambiarEstado,
   desvincularContraparte,
   eliminarAdjunto,
   eliminarCorreo,
@@ -33,7 +32,8 @@ import { ChipPlazo, InsigniaBarrio, InsigniaEstado, InsigniaImportancia, PuntoTi
 import { ListaTareas } from "@/components/ListaTareas";
 import { MapaTareas } from "@/components/mapa";
 import { requerirUsuario } from "@/lib/auth";
-import { ESTADOS, ESTADOS_ABIERTOS } from "@/lib/constantes";
+import { ESTADOS_ABIERTOS } from "@/lib/constantes";
+import { BotonesEstado } from "@/components/tarea/BotonesEstado";
 import { diferenciaDias, formatoFecha, formatoFechaHora } from "@/lib/fechas";
 import { columnasListado } from "@/lib/tareas";
 import { FormAdjuntos, FormCorreo } from "./FormsCliente";
@@ -42,7 +42,7 @@ export const dynamic = "force-dynamic";
 
 function Bloque({ titulo, children, extra }: { titulo: string; children: React.ReactNode; extra?: React.ReactNode }) {
   return (
-    <section className="tarjeta p-5">
+    <section className="tarjeta p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-semibold">{titulo}</h2>
         {extra}
@@ -141,7 +141,7 @@ export default async function DetalleTarea({ params }: { params: Promise<{ id: s
   const puedeBorrar = u.rol === "administrador" || t.creadoPorId === u.id;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-4">
       <div>
         <div className="mb-2 text-sm text-slate-500">
           <Link href="/tareas" className="enlace">Tareas</Link>
@@ -152,7 +152,7 @@ export default async function DetalleTarea({ params }: { params: Promise<{ id: s
         </div>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold">{t.titulo}</h1>
+            <h1 className="text-xl font-bold">{t.titulo}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <InsigniaEstado estado={t.estado} />
               <InsigniaImportancia importancia={t.importancia} />
@@ -171,24 +171,13 @@ export default async function DetalleTarea({ params }: { params: Promise<{ id: s
         </div>
       </div>
 
-      <form action={cambiarEstado} className="tarjeta flex flex-wrap items-center gap-2 p-3">
-        <input type="hidden" name="id" value={t.id} />
+      <div className="tarjeta flex flex-wrap items-center gap-2 p-2.5">
         <span className="px-1 text-sm font-medium text-slate-600">Cambiar estado:</span>
-        {ESTADOS.map((e) => (
-          <button
-            key={e.valor}
-            name="estado"
-            value={e.valor}
-            disabled={e.valor === t.estado}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition disabled:cursor-default disabled:ring-2 ${e.color} ${e.valor === t.estado ? "ring-offset-1" : "opacity-60 hover:opacity-100"}`}
-          >
-            {e.etiqueta}
-          </button>
-        ))}
-      </form>
+        <BotonesEstado tareaId={t.id} estado={t.estado} />
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
           <Bloque titulo="Ficha">
             <dl className="grid grid-cols-2 gap-4 md:grid-cols-3">
               <Dato k="Tema" v={t.tema} />
@@ -281,7 +270,7 @@ export default async function DetalleTarea({ params }: { params: Promise<{ id: s
           </Bloque>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           {t.lat != null && t.lng != null && (
             <MapaTareas
               alto="h-56"

@@ -98,7 +98,7 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
   return (
     <>
       <Encabezado titulo="Indicadores" bajada="Nivel de servicio, flujo de requerimientos y desempeño por tema y territorio. Considera tareas principales (sin subtareas) según su fecha de ingreso." />
-      <form className="tarjeta mb-6 flex flex-wrap items-end gap-3 p-4">
+      <form className="tarjeta mb-4 flex flex-wrap items-end gap-3 p-4">
         <label><span className="etiqueta-campo">Ingreso desde</span><input type="date" name="desde" defaultValue={f.desde} className="campo" /></label>
         <label><span className="etiqueta-campo">Hasta</span><input type="date" name="hasta" defaultValue={f.hasta} className="campo" /></label>
         <label><span className="etiqueta-campo">Tipo</span>
@@ -113,7 +113,7 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
         <button className="btn-primario">Aplicar</button>
       </form>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Cifra
           valor={g.nivelServicio == null ? "—" : `${Math.round(g.nivelServicio * 100)} %`}
           texto="Nivel de servicio"
@@ -126,7 +126,7 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
         <Cifra valor={dias(g.diasLatencia)} texto="Demora en levantar el problema" nota="Desde el inicio real hasta el ingreso" />
       </div>
 
-      <div className="mb-6 grid gap-6 xl:grid-cols-2">
+      <div className="mb-4 grid gap-4 xl:grid-cols-2">
         <section className="tarjeta p-4">
           <h2 className="mb-1 font-semibold">Entrada y salida de requerimientos</h2>
           <p className="mb-3 text-xs text-slate-500">
@@ -150,7 +150,7 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
         </section>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         <TablaGrupos titulo="Por barrio" filas={porBarrio} />
         <TablaGrupos titulo="Por tipo de tarea" filas={porTipo} />
         <TablaGrupos titulo="Por tema (15 con más tareas)" filas={porTema} />

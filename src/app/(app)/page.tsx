@@ -28,7 +28,7 @@ export default async function Panel() {
       <Encabezado titulo={`Hola, ${u.nombre.split(" ")[0]}`} bajada="Lo más urgente primero.">
         <Link href="/tareas/nueva" className="btn-primario">+ Nueva tarea</Link>
       </Encabezado>
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cifras.map((c) => (
           <Link key={c.t} href={c.href} className="tarjeta p-4 hover:ring-2 hover:ring-marca-100">
             <div className={`text-3xl font-bold ${c.c}`}>{c.n}</div>
@@ -36,7 +36,7 @@ export default async function Panel() {
           </Link>
         ))}
       </div>
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Seccion titulo="🔴 Plazo vencido" tareas={vencidas.slice(0, 15)} total={vencidas.length} href="/tareas?plazo=vencidas&subtareas=si" />
         <Seccion titulo="🟠 Por vencer" tareas={porVencer} total={porVencer.length} href="/tareas?plazo=por_vencer&subtareas=si" />
         <Seccion titulo="🆕 Recién ingresadas" tareas={nuevas.slice(0, 10)} total={nuevas.length} href="/tareas?estado=nuevo&subtareas=si" />

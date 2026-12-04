@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnlaceTarea } from "@/components/tarea/ModalTarea";
 import { and, between, eq, isNull, or } from "drizzle-orm";
 import { db } from "@/db";
 import { barrios, tareas, tiposTarea, usuarios } from "@/db/schema";
@@ -85,9 +86,9 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
                     <div className={`mb-1 text-xs font-semibold ${fecha === h ? "text-marca-700" : "text-slate-400"}`}>{d}</div>
                     <div className="space-y-1">
                       {items.slice(0, 5).map((t) => (
-                        <Link key={t.id} href={`/tareas/${t.id}`} title={t.titulo} className={`block truncate rounded border px-1.5 py-0.5 text-[11px] font-medium ${COLOR[semaforo(t, h)]}`}>
+                        <EnlaceTarea key={t.id} id={t.id} title={t.titulo} className={`block truncate rounded border px-1.5 py-0.5 text-[11px] font-medium ${COLOR[semaforo(t, h)]}`}>
                           {t.importancia === "alta" ? "● " : ""}{t.titulo}
-                        </Link>
+                        </EnlaceTarea>
                       ))}
                       {items.length > 5 && (
                         <Link href={`/tareas?estado=todas&subtareas=si`} className="block text-[11px] text-slate-500">+{items.length - 5} más</Link>

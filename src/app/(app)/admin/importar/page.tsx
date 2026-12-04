@@ -9,7 +9,7 @@ export default async function Importar() {
   return (
     <div className="max-w-3xl">
       <Encabezado titulo="Importar Excel" bajada="Carga las tareas desde la planilla del equipo (formato «Tareas GESCOM»)." />
-      <div className="tarjeta mb-6 space-y-2 p-5 text-sm text-slate-700">
+      <div className="tarjeta mb-4 space-y-2 p-4 text-sm text-slate-700">
         <p>Se leen estas hojas si existen:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Tareas GESCOM</strong> y <strong>Task</strong>: Estado, Tema, Tarea, Revisar (barrio), Descripción, Fecha de Vencimiento, Gestor a cargo, Asociados.</li>
