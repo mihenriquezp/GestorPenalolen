@@ -47,6 +47,8 @@ export const usuarios = pgTable(
     rol: rolEnum("rol").notNull().default("gestor"),
     estado: estadoUsuarioEnum("estado").notNull().default("sin_cuenta"),
     emailVerificadoEn: timestamp("email_verificado_en", { withTimezone: true }),
+    /** Tour guiado: null = aún no responde, "completado" = lo vio, "nunca" = no quiere que se le ofrezca. */
+    tour: text("tour"),
     creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("usuarios_email_idx").on(sql`lower(${t.email})`)],

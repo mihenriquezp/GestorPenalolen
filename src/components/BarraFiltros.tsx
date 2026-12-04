@@ -45,7 +45,7 @@ export function BarraFiltros({
     );
 
   return (
-    <div className="tarjeta mb-4 space-y-3 p-4">
+    <div className="tarjeta mb-4 space-y-3 p-4" data-tour="filtros">
       <div className="flex flex-wrap gap-3">
         <form
           className="min-w-56 flex-[2]"
