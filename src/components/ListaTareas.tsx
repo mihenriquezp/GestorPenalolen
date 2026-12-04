@@ -1,10 +1,16 @@
 "use client";
 
 import type { FilaTarea } from "@/lib/tareas";
-import { formatoFecha } from "@/lib/fechas";
+import { DIAS_NUEVA, ESTADOS_CERRADOS } from "@/lib/constantes";
+import { diferenciaDias, formatoFecha, hoy } from "@/lib/fechas";
 import { ChipPlazo, InsigniaBarrio, InsigniaImportancia, PuntoTipo } from "./Insignias";
 import { EnlaceTarea, useModalTarea } from "./tarea/ModalTarea";
 import { SelectorEstado } from "./tarea/SelectorEstado";
+
+/** Insignia «Nueva»: tarea pendiente ingresada hace pocos días (ya no es un estado). */
+function esNueva(t: FilaTarea) {
+  return !(ESTADOS_CERRADOS as string[]).includes(t.estado) && !!t.fechaIngreso && diferenciaDias(t.fechaIngreso, hoy()) <= DIAS_NUEVA;
+}
 
 /**
  * Listado de tareas. Al hacer clic en una fila se abre la ventana emergente de la tarea;
@@ -31,6 +37,7 @@ export function ListaTareas({ tareas, vacio = "No hay tareas para mostrar." }: {
               <EnlaceTarea id={t.id} className="truncate font-medium text-slate-900 hover:text-marca-500">
                 {t.titulo}
               </EnlaceTarea>
+              {esNueva(t) && <span className="rounded bg-sky-100 px-1.5 text-[11px] font-bold text-sky-800">NUEVA</span>}
               {t.esNudo && <span className="rounded bg-violet-100 px-1.5 text-[11px] font-bold text-violet-800">NUDO</span>}
               {t.bloqueada && <span className="rounded bg-orange-100 px-1.5 text-[11px] font-bold text-orange-800">BLOQUEADA</span>}
             </div>

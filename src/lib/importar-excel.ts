@@ -100,10 +100,6 @@ function filaEncabezado(hoja: ExcelJS.Worksheet, debeTener: string): number {
   return 0;
 }
 
-/** Solo para filas NO marcadas como finalizadas: textos que indican que la tarea se cerró sin hacerse. */
-const CERRADO_ANULADO = /^(no se realiza|no fue necesario|no ser[aá] necesario|no se realizar[aá]|no aplica|no es prioritario|tema muri[oó]|no se dar[aá]|no vamos|no se asiste|no lo solicitan|no se contestar[aá]|no se visitar[aá]|no se revisar[aá]|no se ingresa|no se confirm[oó])/i;
-const CERRADO_FALLIDO = /(perdimos oportunidad|no se logr[oó]|no se logra)/i;
-
 export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opciones: { modo?: ModoImportacion; reemplazar?: boolean; creadoPorId?: number | null; responsablePorDefecto?: number | null } = {}): Promise<ResultadoImportacion> {
   const libro = new ExcelJS.Workbook();
   await libro.xlsx.load(contenido as ArrayBuffer);
@@ -189,15 +185,10 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
       const venc = fecha(v("Fecha de Vencimiento"));
       const { barrioId, resto } = buscarBarrio(texto(v("Revisar")));
       const esMesa = booleano(v("Mesa Seguridad"));
-      let estado: schema.EstadoTarea;
-      if (listo) estado = "resuelto"; // casilla marcada = finalizada con éxito
-      else if (estadoTxt && CERRADO_ANULADO.test(estadoTxt)) estado = "anulado";
-      else if (estadoTxt && CERRADO_FALLIDO.test(estadoTxt)) estado = "fallido";
-      else if (/^(terminad|listo|realizad)/i.test(estadoTxt ?? "")) estado = "resuelto";
-      else if (estadoTxt && !/^no iniciad/i.test(estadoTxt)) estado = "en_gestion_interna";
-      else estado = "no_iniciado";
+      // Casilla marcada = finalizada con éxito (Resuelto); el resto queda Pendiente.
+      const estado: schema.EstadoTarea = listo ? "resuelto" : "pendiente";
       if (listo) res.finalizadas++;
-      const cerrado = ["resuelto", "fallido", "anulado"].includes(estado);
+      const cerrado = estado === "resuelto";
       const ingreso = venc ? sumar(venc, -PLAZO_DEFECTO_DIAS) : hoyStr;
       const temaValido = tema && isNaN(Number(tema)) ? tema : null;
       const cps: { area: string; nombre?: string | null }[] = resto.map((p) => ({ area: "Interno", nombre: p }));
@@ -250,7 +241,7 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
           tema,
           descripcion: desc || null,
           tipoId: tipoId("Mesa de seguridad"),
-          estado: "en_gestion_interna",
+          estado: "pendiente",
           importancia: "alta",
           barrioId: buscarBarrio(texto(v("Sector"))).barrioId,
           direccion: texto(v("Dirección")),
@@ -283,7 +274,7 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
           tema,
           descripcion: texto(v("Acción")),
           tipoId: tipoId("DIDECO"),
-          estado: estadoTxt ? "espera_contraparte" : "no_iniciado",
+          estado: "pendiente",
           importancia: "media",
           fechaIngreso: f,
           fechaTermino: sumar(f, PLAZO_DEFECTO_DIAS),

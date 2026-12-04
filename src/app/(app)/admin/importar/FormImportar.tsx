@@ -22,7 +22,7 @@ export function FormImportar({ usuarios, porDefecto }: { usuarios: { id: number;
         <label className="flex items-start gap-2"><input type="radio" name="modo" value="reemplazar" className="mt-1" /> <span><strong>Borrar lo importado y cargar de nuevo.</strong> Elimina todas las tareas que vinieron del Excel (con sus notas y cambios) y las vuelve a crear.</span></label>
         <label className="flex items-start gap-2"><input type="radio" name="modo" value="agregar" className="mt-1" /> <span><strong>Agregar todo como nuevo.</strong> Úsalo solo la primera vez: si ya importaste, se duplicarán.</span></label>
       </fieldset>
-      <p className="text-xs text-slate-500">Las filas con la primera columna marcada (VERDADERO) quedan como <strong>Resuelto</strong>, con fecha de cierre igual a la fecha de vencimiento. El texto de la columna «Estado» se guarda como nota de cada tarea.</p>
+      <p className="text-xs text-slate-500">Las filas con la primera columna marcada (VERDADERO) quedan como <strong>Resuelto</strong>, con fecha de cierre igual a la fecha de vencimiento; las demás quedan <strong>Pendiente</strong>. El texto de la columna «Estado» se guarda como nota de cada tarea.</p>
       <Mensaje estado={estado} />
       {estado?.resultado && (
         <ul className="rounded-lg bg-slate-50 p-3 text-sm">

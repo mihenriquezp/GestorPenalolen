@@ -12,8 +12,9 @@ el problema, el plazo comprometido y la fecha de cierre, para medir si se resolv
 - **Tareas** con tipo (GESCOM, Mesa de seguridad, DIDECO), tema, etiquetas, barrio, dirección y punto en el mapa,
   responsable, importancia (Alta/Media/Baja), estado, resultado, notas de seguimiento, archivos adjuntos y correos
   (archivo `.eml` o enlace).
-- **Estados**: Nuevo, No iniciado, En gestión interna, Espera contraparte; y tres formas de cierre:
-  Resuelto, Fallido (no se gestionó a tiempo) y Anulado (ya no se necesitaba, no cuenta como fracaso).
+- **Estados**: Pendiente; y tres formas de cierre:
+  Resuelto, Fallido (no se gestionó a tiempo) y Descartado (ya no se necesitaba, no cuenta como fracaso).
+  Las tareas pendientes ingresadas hace 3 días o menos llevan la insignia «Nueva».
 - **Plazo** por defecto de 15 días desde el ingreso; el responsable lo puede cambiar.
 - **Subtareas**, **contrapartes** (directorio reutilizable de vecinos, divisiones e instituciones, asignables a tareas
   o subtareas) y **tareas nudo** (interconexiones: una tarea bloquea a otra hasta cerrarse).
@@ -100,8 +101,8 @@ Si cambias `src/db/schema.ts`, genera la migración con `npm run db:generar` y s
 - El Excel no trae fecha de ingreso ni de cierre: al importar se estima ingreso = vencimiento − 15 días y
   cierre = vencimiento. Las tareas creadas en la app sí guardan las fechas reales.
 - Importación: si la primera columna del Excel (casilla «Check»/«Listo») está en VERDADERO, la tarea queda
-  *Resuelto*. El texto de la columna «Estado» se guarda como nota. Al volver a importar, por defecto se
+  *Resuelto*; las demás quedan *Pendiente*. El texto de la columna «Estado» se guarda como nota. Al volver a importar, por defecto se
   actualizan las tareas ya importadas (misma hoja, título, tema y vencimiento) en vez de duplicarlas, y no se
   cambia el estado de las que alguien ya modificó en la app.
 - Nivel de servicio = tareas resueltas a tiempo ÷ (resueltas + fallidas + abiertas con plazo vencido).
-  Las anuladas no cuentan.
+  Las descartadas no cuentan.

@@ -12,14 +12,14 @@ export default async function Panel() {
   const [vencidas, porVencer, nuevas, mias] = await Promise.all([
     listarTareas({ plazo: "vencidas", orden: "plazo", subtareas: "si" }),
     listarTareas({ plazo: "por_vencer", orden: "plazo", subtareas: "si" }),
-    listarTareas({ estado: "nuevo", orden: "ingreso", subtareas: "si" }),
+    listarTareas({ plazo: "recientes", orden: "ingreso", subtareas: "si" }),
     listarTareas({ responsable: "yo", orden: "plazo", subtareas: "si" }, u.id, 30),
   ]);
 
   const cifras = [
     { n: vencidas.length, t: "Vencidas", c: "text-rose-600", href: "/tareas?plazo=vencidas&subtareas=si" },
     { n: porVencer.length, t: `Vencen en ≤ ${DIAS_ALERTA} días`, c: "text-amber-600", href: "/tareas?plazo=por_vencer&subtareas=si" },
-    { n: nuevas.length, t: "Recién ingresadas", c: "text-sky-600", href: "/tareas?estado=nuevo&subtareas=si" },
+    { n: nuevas.length, t: "Recién ingresadas", c: "text-sky-600", href: "/tareas?plazo=recientes&subtareas=si" },
     { n: mias.length, t: "Mis tareas abiertas", c: "text-marca-700", href: "/tareas?responsable=yo&subtareas=si" },
   ];
 
@@ -39,7 +39,7 @@ export default async function Panel() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Seccion titulo="🔴 Plazo vencido" tareas={vencidas.slice(0, 15)} total={vencidas.length} href="/tareas?plazo=vencidas&subtareas=si" />
         <Seccion titulo="🟠 Por vencer" tareas={porVencer} total={porVencer.length} href="/tareas?plazo=por_vencer&subtareas=si" />
-        <Seccion titulo="🆕 Recién ingresadas" tareas={nuevas.slice(0, 10)} total={nuevas.length} href="/tareas?estado=nuevo&subtareas=si" />
+        <Seccion titulo="🆕 Recién ingresadas" tareas={nuevas.slice(0, 10)} total={nuevas.length} href="/tareas?plazo=recientes&subtareas=si" />
         <Seccion titulo="👤 Mis tareas" tareas={mias.slice(0, 10)} total={mias.length} href="/tareas?responsable=yo&subtareas=si" />
       </div>
     </>

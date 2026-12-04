@@ -15,6 +15,13 @@
       "when": 1796386944160,
       "tag": "0001_ajustes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796387719020,
+      "tag": "0002_estados",
+      "breakpoints": true
     }
   ]
 }
