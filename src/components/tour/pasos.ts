@@ -52,7 +52,7 @@ export const PASOS_TOUR: PasoTour[] = [
     titulo: "Abrir una tarea y cambiar su estado",
     texto: [
       "Haz clic en una tarea para abrirla en una ventana emergente con todo su detalle.",
-      "El menú de la derecha cambia el estado sin abrirla: No iniciado → En gestión interna → Espera contraparte, y se cierra como Resuelto, Fallido o Anulado.",
+      "El menú de la derecha cambia el estado sin abrirla. Toda tarea abierta está Pendiente, y se cierra como Resuelto, Fallido o Descartado. Las recién ingresadas llevan además la marca «Nueva».",
     ],
     ruta: "/tareas",
     objetivo: "lista",
