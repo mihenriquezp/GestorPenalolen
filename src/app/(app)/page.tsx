@@ -3,13 +3,14 @@ import { Encabezado } from "@/components/Encabezado";
 import { ListaTareas } from "@/components/ListaTareas";
 import { requerirUsuario } from "@/lib/auth";
 import { DIAS_ALERTA } from "@/lib/constantes";
-import { listarTareas } from "@/lib/tareas";
+import { contarTareas, listarTareas } from "@/lib/tareas";
 
 export const dynamic = "force-dynamic";
 
 export default async function Panel() {
   const u = await requerirUsuario();
-  const [vencidas, porVencer, nuevas, mias] = await Promise.all([
+  const [pendientes, vencidas, porVencer, nuevas, mias] = await Promise.all([
+    contarTareas({ estado: "pendiente", subtareas: "si" }),
     listarTareas({ plazo: "vencidas", orden: "plazo", subtareas: "si" }),
     listarTareas({ plazo: "por_vencer", orden: "plazo", subtareas: "si" }),
     listarTareas({ plazo: "recientes", orden: "ingreso", subtareas: "si" }),
@@ -17,6 +18,7 @@ export default async function Panel() {
   ]);
 
   const cifras = [
+    { n: pendientes, t: "Pendientes en total", c: "text-slate-900", href: "/tareas?estado=pendiente&subtareas=si", ancho: true },
     { n: vencidas.length, t: "Vencidas", c: "text-rose-600", href: "/tareas?plazo=vencidas&subtareas=si" },
     { n: porVencer.length, t: `Vencen en ≤ ${DIAS_ALERTA} días`, c: "text-amber-600", href: "/tareas?plazo=por_vencer&subtareas=si" },
     { n: nuevas.length, t: "Recién ingresadas", c: "text-sky-600", href: "/tareas?plazo=recientes&subtareas=si" },
@@ -28,9 +30,9 @@ export default async function Panel() {
       <Encabezado titulo={`Hola, ${u.nombre.split(" ")[0]}`} bajada="Lo más urgente primero.">
         <Link href="/tareas/nueva" className="btn-primario" data-tour="nueva-tarea">+ Nueva tarea</Link>
       </Encabezado>
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4" data-tour="cifras">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5" data-tour="cifras">
         {cifras.map((c) => (
-          <Link key={c.t} href={c.href} className="tarjeta p-4 hover:ring-2 hover:ring-marca-100">
+          <Link key={c.t} href={c.href} className={`tarjeta p-4 hover:ring-2 hover:ring-marca-100 ${c.ancho ? "col-span-2 lg:col-span-1" : ""}`}>
             <div className={`text-3xl font-bold ${c.c}`}>{c.n}</div>
             <div className="text-sm text-slate-600">{c.t}</div>
           </Link>
