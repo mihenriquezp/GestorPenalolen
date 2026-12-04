@@ -29,6 +29,10 @@ export function FormImportar({ usuarios, porDefecto }: { usuarios: { id: number;
         <label className="flex items-start gap-2"><input type="radio" name="modo" value="reemplazar" className="mt-1" /> <span><strong>Borrar lo importado y cargar de nuevo.</strong> Elimina todas las tareas que vinieron del Excel (con sus notas y cambios) y las vuelve a crear.</span></label>
         <label className="flex items-start gap-2"><input type="radio" name="modo" value="agregar" className="mt-1" /> <span><strong>Agregar todo como nuevo.</strong> Úsalo solo la primera vez: si ya importaste, se duplicarán.</span></label>
       </fieldset>
+      <label className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
+        <input type="checkbox" name="mesaSeguridad" defaultChecked className="mt-1" />
+        <span><strong>Cargar también la hoja «Mesa de seguridad»</strong> en su sección aparte (menú Mesa de seguridad). No se mezcla con las tareas. Se usa la misma opción de arriba para lo ya importado; los temas cambiados en la app no se tocan.</span>
+      </label>
       <label className="flex items-start gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-900">
         <input type="checkbox" name="limpiarOtrasHojas" className="mt-1" />
         <span><strong>Eliminar las tareas que se importaron antes desde otras hojas</strong> (Task, Mesa de seguridad, DIDECO…). Se borran con sus notas, adjuntos e historial y no se puede deshacer. Las tareas creadas a mano en la app no se tocan.</span>
@@ -40,6 +44,9 @@ export function FormImportar({ usuarios, porDefecto }: { usuarios: { id: number;
           {Object.entries(estado.resultado.porHoja).map(([h, n]) => <li key={h}>{h}: {n} tareas</li>)}
           <li>Nuevas: {estado.resultado.tareas} · Actualizadas: {estado.resultado.actualizadas}{estado.resultado.respetadas > 0 && ` (${estado.resultado.respetadas} ya modificadas en la app, se dejaron igual)`}</li>
           <li>Marcadas como finalizadas en el Excel (Resuelto): {estado.resultado.finalizadas}</li>
+          {estado.resultado.mesa?.hoja && (
+            <li>Mesa de seguridad: {estado.resultado.mesa.nuevos} temas nuevos · {estado.resultado.mesa.actualizados} actualizados{estado.resultado.mesa.respetados > 0 && ` (${estado.resultado.mesa.respetados} ya modificados en la app, se dejaron igual)`}</li>
+          )}
           <li>Contrapartes nuevas: {estado.resultado.contrapartesCreadas}</li>
           {estado.resultado.usuariosCreados.length > 0 && <li>Usuarios creados: {estado.resultado.usuariosCreados.join(", ")}</li>}
         </ul>

@@ -1,7 +1,7 @@
 /**
  * Importa el Excel de tareas del equipo (formato "Tareas GESCOM") a la base de datos.
- * Solo se lee la PRIMERA hoja del libro (formato "Tareas GESCOM"). Las demás hojas (Mesa de seguridad,
- * DIDECO, Task, etc.) se ignoran: son otro tipo de seguimiento.
+ * Como tareas solo se lee la PRIMERA hoja del libro (formato "Tareas GESCOM"). La hoja «Mesa de seguridad»
+ * se carga aparte, en su propia sección (ver importar-mesa.ts). DIDECO, Task, etc. se ignoran.
  * Se usa desde Administración → Importar Excel y desde `npm run importar -- archivo.xlsx`.
  */
 import ExcelJS from "exceljs";
@@ -9,6 +9,7 @@ import { and, eq, inArray, like, notInArray, notLike } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { PLAZO_DEFECTO_DIAS } from "./constantes";
+import { importarMesaSeguridad, type ResultadoMesa } from "./importar-mesa";
 
 type DB = PostgresJsDatabase<typeof schema>;
 type Celda = ExcelJS.CellValue;
@@ -29,6 +30,8 @@ export type ResultadoImportacion = {
   eliminadasOtrasHojas: number;
   /** Tareas marcadas como finalizadas en la primera columna del Excel (quedan «Resuelto»). */
   finalizadas: number;
+  /** Resultado de la hoja «Mesa de seguridad» (sección aparte), si se pidió cargarla. */
+  mesa: ResultadoMesa | null;
 };
 
 /**
@@ -105,11 +108,11 @@ function filaEncabezado(hoja: ExcelJS.Worksheet, debeTener: string): number {
   return 0;
 }
 
-export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opciones: { modo?: ModoImportacion; reemplazar?: boolean; limpiarOtrasHojas?: boolean; creadoPorId?: number | null; responsablePorDefecto?: number | null } = {}): Promise<ResultadoImportacion> {
+export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opciones: { modo?: ModoImportacion; reemplazar?: boolean; limpiarOtrasHojas?: boolean; mesaSeguridad?: boolean; creadoPorId?: number | null; responsablePorDefecto?: number | null } = {}): Promise<ResultadoImportacion> {
   const libro = new ExcelJS.Workbook();
   await libro.xlsx.load(contenido as ArrayBuffer);
 
-  const res: ResultadoImportacion = { tareas: 0, porHoja: {}, usuariosCreados: [], contrapartesCreadas: 0, omitidas: 0, actualizadas: 0, respetadas: 0, finalizadas: 0, hojaLeida: "", eliminadasOtrasHojas: 0 };
+  const res: ResultadoImportacion = { tareas: 0, porHoja: {}, usuariosCreados: [], contrapartesCreadas: 0, omitidas: 0, actualizadas: 0, respetadas: 0, finalizadas: 0, hojaLeida: "", eliminadasOtrasHojas: 0, mesa: null };
   const modo: ModoImportacion = opciones.modo ?? (opciones.reemplazar ? "reemplazar" : "agregar");
 
   if (modo === "reemplazar") {
@@ -322,6 +325,9 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
     await db.insert(schema.historial).values(hist);
     res.tareas += bloque.length;
     for (const n of bloque) res.porHoja[n.hoja] = (res.porHoja[n.hoja] ?? 0) + 1;
+  }
+  if (opciones.mesaSeguridad) {
+    res.mesa = await importarMesaSeguridad(db, libro, { modo, creadoPorId: opciones.creadoPorId });
   }
   return res;
 }
