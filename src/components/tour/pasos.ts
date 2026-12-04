@@ -27,7 +27,7 @@ export const PASOS_TOUR: PasoTour[] = [
   {
     titulo: "Panel: lo urgente primero",
     texto: [
-      "Al entrar ves cuántas tareas están vencidas, cuáles vencen pronto, las recién ingresadas y las que tienes a tu cargo.",
+      "Al entrar ves cuántas tareas hay pendientes en total, cuántas están vencidas, cuáles vencen pronto, las recién ingresadas y las que tienes a tu cargo.",
       "Haz clic en cualquiera de estos números para ver esa lista completa.",
     ],
     ruta: "/",

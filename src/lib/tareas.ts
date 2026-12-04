@@ -130,6 +130,16 @@ export async function listarTareas(f: Filtros, usuarioId?: number, limite = 500)
     .limit(limite);
 }
 
+/** Cuántas tareas cumplen los filtros (sin límite). */
+export async function contarTareas(f: Filtros, usuarioId?: number) {
+  const [r] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(tareas)
+    .leftJoin(barrios, eq(barrios.id, tareas.barrioId))
+    .where(and(...condicionesFiltros(f, usuarioId)));
+  return r?.n ?? 0;
+}
+
 /** Opciones para los filtros y formularios. */
 export async function catalogos() {
   const [bs, ts, us, es] = await Promise.all([
