@@ -36,7 +36,7 @@ export const PASOS_TOUR: PasoTour[] = [
   {
     titulo: "Crear una tarea",
     texto: [
-      "Con este botón registras una tarea nueva: título, tipo, barrio, importancia (alta, media o baja), responsable y contraparte.",
+      "Con este botón registras una tarea nueva: título, barrio, importancia (alta, media o baja), responsable y contraparte.",
       "La fecha de término la define la persona responsable. Si no la cambias, queda en 15 días.",
     ],
     ruta: "/",
@@ -45,7 +45,7 @@ export const PASOS_TOUR: PasoTour[] = [
   {
     titulo: "Buscar, filtrar y ordenar",
     texto: [
-      "En «Tareas» está el listado completo. Usa el buscador y los filtros (estado, barrio, tipo, responsable, plazo…) para encontrar lo que necesitas.",
+      "En «Tareas» está el listado completo. Usa el buscador y los filtros (estado, barrio, responsable, plazo…) para encontrar lo que necesitas.",
       "En «Ordenar por» eliges si ver primero lo que vence antes, lo más importante o lo más reciente.",
     ],
     ruta: "/tareas",

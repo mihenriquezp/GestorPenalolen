@@ -67,7 +67,7 @@ export function BarraSuperiorMovil({ nombre, rol, esAdmin }: { nombre: string; r
 
   return (
     <>
-      <header className="sticky top-0 z-[1050] border-t-4 border-acento-500 bg-marca-900 pt-[env(safe-area-inset-top)] lg:hidden">
+      <header className="sticky top-0 z-[1050] bg-marca-900 pt-[env(safe-area-inset-top)] lg:hidden">
         <div className="flex items-center justify-between gap-3 py-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))]">
           <Link href="/" className="flex items-center gap-2.5 text-white">
             <span className="block shrink-0 rounded-md bg-white px-1.5 py-1">
@@ -162,7 +162,7 @@ export function BarraInferiorMovil() {
             >
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-2xl leading-none text-white shadow ${
-                  activo(e.href) ? "bg-acento-500" : "bg-marca-700"
+                  activo(e.href) ? "bg-[#e67700] ring-2 ring-orange-200" : "bg-acento-500"
                 }`}
               >
                 {e.icono}

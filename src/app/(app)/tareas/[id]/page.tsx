@@ -28,7 +28,7 @@ import {
   quitarDependencia,
   vincularContraparte,
 } from "@/app/acciones/tareas";
-import { ChipPlazo, InsigniaBarrio, InsigniaEstado, InsigniaImportancia, PuntoTipo } from "@/components/Insignias";
+import { ChipPlazo, InsigniaBarrio, InsigniaEstado, InsigniaImportancia } from "@/components/Insignias";
 import { ListaTareas } from "@/components/ListaTareas";
 import { MapaTareas } from "@/components/mapa";
 import { requerirUsuario } from "@/lib/auth";
@@ -157,7 +157,6 @@ export default async function DetalleTarea({ params }: { params: Promise<{ id: s
               <InsigniaEstado estado={t.estado} />
               <InsigniaImportancia importancia={t.importancia} />
               <ChipPlazo t={t} />
-              <PuntoTipo nombre={fila.tipoNombre} color={fila.tipoColor} />
               {fila.barrio && <InsigniaBarrio codigo={fila.barrio.codigo} nombre={fila.barrio.nombre} color={fila.barrio.color} />}
               {t.esNudo && <span className="rounded bg-violet-100 px-1.5 text-xs font-bold text-violet-800">TAREA NUDO</span>}
               {nudoAbierto && <span className="rounded bg-orange-100 px-1.5 text-xs font-bold text-orange-800">BLOQUEADA</span>}
@@ -166,7 +165,7 @@ export default async function DetalleTarea({ params }: { params: Promise<{ id: s
           </div>
           <div className="flex gap-2">
             <Link href={`/tareas/${t.id}/editar`} className="btn-secundario">Editar</Link>
-            {!t.padreId && <Link href={`/tareas/nueva?padre=${t.id}`} className="btn-primario">+ Subtarea</Link>}
+            {!t.padreId && <Link href={`/tareas/nueva?padre=${t.id}`} className="btn-nueva">+ Subtarea</Link>}
           </div>
         </div>
       </div>

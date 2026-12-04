@@ -34,6 +34,10 @@ body {
 @utility btn-primario {
   @apply btn bg-marca-700 text-white hover:bg-marca-600;
 }
+/* Botones para crear tareas: naranjo del logo. */
+@utility btn-nueva {
+  @apply btn bg-acento-500 text-white hover:bg-[#e67700];
+}
 @utility btn-secundario {
   @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
 }

@@ -24,7 +24,6 @@ export const ORDENES = [
   { valor: "estado", etiqueta: "Estado" },
   { valor: "tema", etiqueta: "Tema" },
   { valor: "barrio", etiqueta: "Barrio" },
-  { valor: "tipo", etiqueta: "Tipo de tarea" },
   { valor: "etiqueta", etiqueta: "Etiqueta" },
   { valor: "ingreso", etiqueta: "Más recientes" },
 ];

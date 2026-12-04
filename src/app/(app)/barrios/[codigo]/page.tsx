@@ -30,7 +30,7 @@ export default async function Barrio({ params, searchParams }: { params: Promise
     <>
       <div className="mb-2 text-sm"><Link href="/barrios" className="enlace">← Todos los barrios</Link></div>
       <Encabezado titulo={b?.nombre ?? "Sin barrio / toda la comuna"} bajada={`${filas.length} tarea(s)`}>
-        <Link href="/tareas/nueva" className="btn-primario">+ Nueva tarea</Link>
+        <Link href="/tareas/nueva" className="btn-nueva">+ Nueva tarea</Link>
       </Encabezado>
       {(b?.geometria || puntos.length > 0) && (
         <div className="mb-4">
@@ -38,7 +38,7 @@ export default async function Barrio({ params, searchParams }: { params: Promise
         </div>
       )}
       <Suspense>
-        <BarraFiltros barrios={cat.barrios} tipos={cat.tipos} usuarios={cat.usuarios} etiquetas={cat.etiquetas} ordenes={ORDENES} ocultar={["barrio"]} />
+        <BarraFiltros barrios={cat.barrios} usuarios={cat.usuarios} etiquetas={cat.etiquetas} ordenes={ORDENES} ocultar={["barrio"]} />
       </Suspense>
       <div className="tarjeta overflow-hidden"><ListaTareas tareas={filas} /></div>
     </>

@@ -7,14 +7,12 @@ type Opcion = { id: number; nombre: string };
 
 export function BarraFiltros({
   barrios,
-  tipos,
   usuarios,
   etiquetas,
   ordenes,
   ocultar = [],
 }: {
   barrios: { codigo: string; nombre: string }[];
-  tipos: Opcion[];
   usuarios: Opcion[];
   etiquetas: Opcion[];
   ordenes: { valor: string; etiqueta: string }[];
@@ -79,7 +77,6 @@ export function BarraFiltros({
         ])}
         {sel("importancia", "Importancia", IMPORTANCIAS.map((i) => ({ v: i.valor, t: i.etiqueta })), "Todas")}
         {sel("barrio", "Barrio", [...barrios.map((b) => ({ v: b.codigo, t: b.nombre })), { v: "sin", t: "Sin barrio" }])}
-        {sel("tipo", "Tipo", tipos.map((t) => ({ v: String(t.id), t: t.nombre })))}
         {sel("responsable", "Responsable", [
           { v: "yo", t: "Yo" },
           { v: "sin", t: "Sin responsable" },
