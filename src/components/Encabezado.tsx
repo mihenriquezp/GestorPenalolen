@@ -1,4 +1,4 @@
-export function Encabezado({ titulo, bajada, children }: { titulo: string; bajada?: string; children?: React.ReactNode }) {
+export function Encabezado({ titulo, bajada, children }: { titulo: React.ReactNode; bajada?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
