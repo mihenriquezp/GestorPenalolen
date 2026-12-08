@@ -68,7 +68,11 @@ export const tokensVerificacion = pgTable("tokens_verificacion", {
   creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Barrios / sectores. `geometria` guarda un GeoJSON (Polygon o MultiPolygon) cuando se cargue. */
+/**
+ * Macrosectores (la gran categoría de las tareas: mezcla lugar y tipo de tarea).
+ * La tabla conserva su nombre histórico «barrios» para no reescribir datos ni código interno.
+ * `geometria` guarda un GeoJSON (Polygon o MultiPolygon) cuando se cargue.
+ */
 export const barrios = pgTable("barrios", {
   id: serial("id").primaryKey(),
   codigo: text("codigo").notNull().unique(),
@@ -76,6 +80,8 @@ export const barrios = pgTable("barrios", {
   alias: text("alias").array().notNull().default(sql`'{}'::text[]`),
   color: text("color").notNull().default("#2563eb"),
   geometria: jsonb("geometria"),
+  /** Posición en las listas (menor = primero). */
+  orden: integer("orden").notNull().default(100),
 });
 
 export const tiposTarea = pgTable("tipos_tarea", {
@@ -256,7 +262,7 @@ export const mesaSeguridad = pgTable(
     /** Qué se acordó o qué se sabe (columna «Acción» del Excel). */
     accion: text("accion"),
     barrioId: integer("barrio_id").references(() => barrios.id, { onDelete: "set null" }),
-    /** Sector tal como venía escrito, si no se reconoció como barrio. */
+    /** Sector tal como venía escrito, si no se reconoció como macrosector. */
     sector: text("sector"),
     direccion: text("direccion"),
     descripcion: text("descripcion"),

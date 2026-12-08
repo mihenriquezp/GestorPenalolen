@@ -9,7 +9,7 @@ import { BotonInstalar, BotonVerTour } from "@/components/tour/Tour";
 /**
  * Navegación del celular (pantallas angostas, menos de 1024 px):
  * - Barra superior con el logo y un botón ☰ que despliega el menú con lo demás.
- * - Barra fija abajo con las vistas principales (Barrios va en el menú ☰).
+ * - Barra fija abajo con las vistas principales (Macrosectores va en el menú ☰).
  * Respeta la zona segura del iPhone (muesca y barra de inicio) cuando se abre como app.
  * En escritorio no se muestra: ahí sigue el menú lateral.
  */
@@ -24,14 +24,14 @@ const PRINCIPALES = [
 
 const OTRAS = [
   { href: "/mapa", texto: "Mapa", icono: "⌖" },
-  { href: "/barrios", texto: "Barrios", icono: "⌂" },
+  { href: "/macrosectores", texto: "Macrosectores", icono: "⌂" },
   { href: "/contrapartes", texto: "Contrapartes", icono: "☏" },
   { href: "/mesa-seguridad", texto: "Mesa de seguridad", icono: "⛨" },
 ];
 
 const ADMIN = [
   { href: "/admin/usuarios", texto: "Usuarios", icono: "👥" },
-  { href: "/admin/barrios", texto: "Barrios y mapa", icono: "🗺" },
+  { href: "/admin/macrosectores", texto: "Macrosectores y mapa", icono: "🗺" },
   { href: "/admin/importar", texto: "Importar Excel", icono: "⇪" },
 ];
 

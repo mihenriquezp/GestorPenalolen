@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const ENLACES = [
   { href: "/", texto: "Panel", icono: "◉" },
   { href: "/tareas", texto: "Tareas", icono: "☰" },
-  { href: "/barrios", texto: "Barrios", icono: "⌂" },
+  { href: "/macrosectores", texto: "Macrosectores", icono: "⌂" },
   { href: "/calendario", texto: "Calendario", icono: "▦" },
   { href: "/mapa", texto: "Mapa", icono: "⌖" },
   { href: "/kpis", texto: "Indicadores", icono: "▲" },
@@ -16,7 +16,7 @@ const ENLACES = [
 
 const ADMIN = [
   { href: "/admin/usuarios", texto: "Usuarios", icono: "👥" },
-  { href: "/admin/barrios", texto: "Barrios y mapa", icono: "🗺" },
+  { href: "/admin/macrosectores", texto: "Macrosectores y mapa", icono: "🗺" },
   { href: "/admin/importar", texto: "Importar Excel", icono: "⇪" },
 ];
 

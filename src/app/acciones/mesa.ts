@@ -43,7 +43,7 @@ export async function guardarTemaMesa(_: EstadoForm, fd: FormData): Promise<Esta
       .update(mesaSeguridad)
       .set({
         ...datos,
-        // Si el sector venía escrito a mano desde el Excel y no se eligió barrio, se conserva.
+        // Si el sector venía escrito a mano desde el Excel y no se eligió macrosector, se conserva.
         sector: datos.barrioId ? null : antes.sector,
         fechaCierre: cerrado ? (antes.fechaCierre ?? hoy()) : null,
         editado: true,

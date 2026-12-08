@@ -57,10 +57,10 @@ export function FiltrosMesa({
         >
           <input name="q" defaultValue={val("q")} className="campo" placeholder="🔎 Buscar por tema, dirección o seguimiento…" aria-label="Buscar" />
         </form>
-        <select className="campo min-w-36 flex-1" aria-label="Sector" value={val("sector")} onChange={(e) => cambiar("sector", e.target.value)}>
-          <option value="">Todos los sectores</option>
+        <select className="campo min-w-36 flex-1" aria-label="Macrosector" value={val("sector")} onChange={(e) => cambiar("sector", e.target.value)}>
+          <option value="">Todos los macrosectores</option>
           {barrios.map((b) => <option key={b.codigo} value={b.codigo}>{b.nombre}</option>)}
-          <option value="sin">Sin sector</option>
+          <option value="sin">Sin macrosector</option>
         </select>
         <select className="campo min-w-36 flex-1" aria-label="Orden" value={val("orden")} onChange={(e) => cambiar("orden", e.target.value)}>
           <option value="">Mesas más recientes primero</option>

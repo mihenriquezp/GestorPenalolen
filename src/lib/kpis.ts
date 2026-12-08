@@ -55,7 +55,7 @@ export type Indicadores = {
   cerradasEstimadas: number;
 };
 
-/** Filtro común. `foto` = situación actual: ignora el rango de fechas de ingreso (solo barrio). */
+/** Filtro común. `foto` = situación actual: ignora el rango de fechas de ingreso (solo macrosector). */
 function donde(f: FiltroKpi, alias = "t", foto = false): SQL {
   const partes: SQL[] = [sql.raw(`${alias}.padre_id IS NULL`)];
   if (foto) f = { ...f, desde: undefined, hasta: undefined };
@@ -122,7 +122,7 @@ export async function indicadoresPor(dimension: "barrio" | "tipo" | "tema" | "re
   const h = hoy();
   let q: SQL;
   if (dimension === "barrio")
-    q = sql`SELECT coalesce(b.codigo,'—') AS clave, coalesce(b.nombre,'Sin barrio') AS nombre, b.color, ${agregados(h, f)}
+    q = sql`SELECT coalesce(b.codigo,'—') AS clave, coalesce(b.nombre,'Sin macrosector') AS nombre, b.color, ${agregados(h, f)}
       FROM tareas t LEFT JOIN barrios b ON b.id = t.barrio_id WHERE ${donde(f)} GROUP BY b.codigo, b.nombre, b.color`;
   else if (dimension === "tipo")
     q = sql`SELECT coalesce(tt.id::text,'—') AS clave, coalesce(tt.nombre,'Sin tipo') AS nombre, tt.color, ${agregados(h, f)}

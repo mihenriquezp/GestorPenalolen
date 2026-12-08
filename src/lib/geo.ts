@@ -11,7 +11,7 @@ export function extraerPoligonos(geo: unknown, campoNombre: string | null): { no
   const out: { nombre: string; geometria: Geometria }[] = [];
   const g = geo as { type?: string; features?: unknown[]; geometry?: unknown; properties?: Record<string, unknown> };
   const features = g?.type === "FeatureCollection" ? (g.features ?? []) : g?.type === "Feature" ? [g] : [{ type: "Feature", geometry: g, properties: {} }];
-  const candidatos = ["nombre", "NOMBRE", "name", "Name", "NAME", "barrio", "BARRIO", "Barrio", "sector", "SECTOR", "Sector", "codigo", "CODIGO"];
+  const candidatos = ["nombre", "NOMBRE", "name", "Name", "NAME", "barrio", "BARRIO", "Barrio", "macrosector", "MACROSECTOR", "Macrosector", "sector", "SECTOR", "Sector", "codigo", "CODIGO"];
   features.forEach((f, i) => {
     const ft = f as { geometry?: Geometria; properties?: Record<string, unknown> };
     if (!ft.geometry || (ft.geometry.type !== "Polygon" && ft.geometry.type !== "MultiPolygon")) return;
@@ -37,7 +37,7 @@ export function puntoEnGeometria(lat: number, lng: number, g: Geometria): boolea
   return polis.some((p) => dentroAnillo(lng, lat, p[0]) && !p.slice(1).some((hueco) => dentroAnillo(lng, lat, hueco)));
 }
 
-/** Asigna barrio a las tareas que tienen punto en el mapa pero no barrio. */
+/** Asigna macrosector a las tareas que tienen punto en el mapa pero no macrosector. */
 export async function asignarBarriosPorPunto(): Promise<number> {
   const bs = (await db.select().from(barrios)).filter((b) => b.geometria);
   if (!bs.length) return 0;

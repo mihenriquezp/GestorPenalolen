@@ -163,7 +163,7 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
       <form className="tarjeta mb-4 flex flex-wrap items-end gap-3 p-4">
         <label><span className="etiqueta-campo">Ingreso desde</span><input type="date" name="desde" defaultValue={f.desde} className="campo" /></label>
         <label><span className="etiqueta-campo">Hasta</span><input type="date" name="hasta" defaultValue={f.hasta} className="campo" /></label>
-        <label><span className="etiqueta-campo">Barrio</span>
+        <label><span className="etiqueta-campo">Macrosector</span>
           <select name="barrio" defaultValue={f.barrio ?? ""} className="campo"><option value="">Todos</option>{cat.barrios.map((b) => <option key={b.id} value={b.codigo}>{b.nombre}</option>)}</select>
         </label>
         <label><span className="etiqueta-campo">Agrupar por</span>
@@ -296,9 +296,9 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
         </div>
       </Seccion>
 
-      <Seccion titulo="Por barrio">
+      <Seccion titulo="Por macrosector">
         <div className="mb-4 grid gap-4 xl:grid-cols-2">
-          <Panel titulo="Tareas por barrio" ayuda="Tareas ingresadas en el período en cada barrio, según cómo están hoy.">
+          <Panel titulo="Tareas por macrosector" ayuda="Tareas ingresadas en el período en cada macrosector, según cómo están hoy.">
             <BarrasApiladas
               filas={porBarrio.map((b) => ({
                 clave: b.clave,
@@ -310,20 +310,20 @@ export default async function Kpis({ searchParams }: { searchParams: Promise<Fil
                 { clave: "alDia", nombre: "Pendientes al día", color: COLOR.azul },
                 { clave: "cerradas", nombre: "Cerradas", color: COLOR.gris },
               ]}
-              enlace={(clave) => (clave === "—" ? null : `/barrios/${clave}`)}
+              enlace={(clave) => (clave === "—" ? null : `/macrosectores/${clave}`)}
             />
           </Panel>
-          <Panel titulo="Mapa por barrio" extra={<Link href="/mapa" className="enlace text-sm">Ver mapa completo</Link>}>
+          <Panel titulo="Mapa por macrosector" extra={<Link href="/mapa" className="enlace text-sm">Ver mapa completo</Link>}>
             {hayGeometria ? (
               <MapaTareas alto="h-72" puntos={[]} barrios={barriosMapa} />
             ) : (
               <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
-                Aún no se cargan los polígonos de los barrios. Un administrador puede subirlos en <Link href="/admin/barrios" className="enlace">Barrios y mapa</Link>.
+                Aún no se cargan los polígonos de los macrosectores. Un administrador puede subirlos en <Link href="/admin/macrosectores" className="enlace">Macrosectores y mapa</Link>.
               </p>
             )}
           </Panel>
         </div>
-        <TablaGrupos titulo="Detalle por barrio" filas={porBarrio} />
+        <TablaGrupos titulo="Detalle por macrosector" filas={porBarrio} />
       </Seccion>
 
       <details className="mb-6">

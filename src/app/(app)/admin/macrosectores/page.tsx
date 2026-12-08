@@ -14,10 +14,10 @@ export default async function AdminBarrios() {
   const lista = await db
     .select({ b: barrios, tareas: sql<number>`(SELECT count(*)::int FROM tareas t WHERE t.barrio_id = ${barrios.id})` })
     .from(barrios)
-    .orderBy(asc(barrios.nombre));
+    .orderBy(asc(barrios.orden), asc(barrios.nombre));
   return (
     <>
-      <Encabezado titulo="Barrios y mapa" bajada="Edita los barrios (código, nombre, alias usados en el Excel) y carga sus polígonos georreferenciados." />
+      <Encabezado titulo="Macrosectores y mapa" bajada="Edita los macrosectores (código, nombre, alias usados en el Excel) y carga sus polígonos georreferenciados." />
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="space-y-4">
           <div className="tarjeta overflow-x-auto">
@@ -41,7 +41,7 @@ export default async function AdminBarrios() {
                       <form action={eliminarBarrio} className="-mt-1 px-3 pb-2 text-right">
                         <input type="hidden" name="id" value={b.id} />
                         <span className="mr-2 text-xs text-slate-400">{tareas} tarea(s)</span>
-                        <button className="text-xs text-slate-400 hover:text-rose-600">Eliminar barrio</button>
+                        <button className="text-xs text-slate-400 hover:text-rose-600">Eliminar macrosector</button>
                       </form>
                     </td>
                   </tr>
@@ -50,7 +50,7 @@ export default async function AdminBarrios() {
             </table>
           </div>
           <form action={guardarBarrio} className="tarjeta flex flex-wrap items-end gap-2 p-4">
-            <h2 className="w-full font-semibold">Agregar barrio</h2>
+            <h2 className="w-full font-semibold">Agregar macrosector</h2>
             <label className="w-20"><span className="etiqueta-campo">Código</span><input name="codigo" required className="campo" /></label>
             <label className="flex-1"><span className="etiqueta-campo">Nombre</span><input name="nombre" required className="campo" /></label>
             <label className="flex-1"><span className="etiqueta-campo">Alias</span><input name="alias" className="campo" /></label>

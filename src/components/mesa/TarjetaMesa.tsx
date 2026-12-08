@@ -50,7 +50,7 @@ export function TarjetaMesa({ t, mostrarFecha = true }: { t: FilaMesa; mostrarFe
           ) : t.sector ? (
             <span className="rounded bg-slate-100 px-1.5 text-slate-600">{t.sector}</span>
           ) : (
-            <span className="text-slate-400">Sin sector</span>
+            <span className="text-slate-400">Sin macrosector</span>
           )}
           {t.direccion && <span>📍 {t.direccion}</span>}
         </div>

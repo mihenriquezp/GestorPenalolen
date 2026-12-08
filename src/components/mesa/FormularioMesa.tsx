@@ -29,9 +29,9 @@ export function FormularioMesa({ tema, barrios, hoy }: { tema?: TemaMesa; barrio
         </select>
       </div>
       <div>
-        <label className="etiqueta-campo">Sector</label>
+        <label className="etiqueta-campo">Macrosector</label>
         <select name="barrioId" defaultValue={tema?.barrioId ?? ""} className="campo">
-          <option value="">{tema?.sector ? `Sin barrio (escrito: «${tema.sector}»)` : "Sin sector"}</option>
+          <option value="">{tema?.sector ? `Sin macrosector (escrito: «${tema.sector}»)` : "Sin macrosector"}</option>
           {barrios.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
         </select>
       </div>

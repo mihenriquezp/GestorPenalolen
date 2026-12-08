@@ -144,7 +144,7 @@ export async function subirGeojson(_: EstadoForm, fd: FormData): Promise<EstadoF
   const asignadas = await asignarBarriosPorPunto();
   revalidatePath("/", "layout");
   return {
-    ok: `${poligonos.length} polígono(s) leído(s): ${actualizados} barrio(s) actualizado(s), ${creados} creado(s). ${asignadas} tarea(s) con punto en el mapa quedaron asignadas a su barrio.`,
+    ok: `${poligonos.length} polígono(s) leído(s): ${actualizados} macrosector(es) actualizado(s), ${creados} creado(s). ${asignadas} tarea(s) con punto en el mapa quedaron asignadas a su macrosector.`,
   };
 }
 

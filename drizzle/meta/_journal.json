@@ -43,6 +43,13 @@
       "when": 1796420000000,
       "tag": "0005_alias_usuarios",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796724289043,
+      "tag": "0006_macrosectores",
+      "breakpoints": true
     }
   ]
 }

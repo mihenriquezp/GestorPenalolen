@@ -76,7 +76,7 @@ export function BarraFiltros({
           { v: "recientes", t: "Recién ingresadas (nuevas)" },
         ])}
         {sel("importancia", "Importancia", IMPORTANCIAS.map((i) => ({ v: i.valor, t: i.etiqueta })), "Todas")}
-        {sel("barrio", "Barrio", [...barrios.map((b) => ({ v: b.codigo, t: b.nombre })), { v: "sin", t: "Sin barrio" }])}
+        {sel("barrio", "Macrosector", [...barrios.map((b) => ({ v: b.codigo, t: b.nombre })), { v: "sin", t: "Sin macrosector" }])}
         {sel("responsable", "Responsable", [
           { v: "yo", t: "Yo" },
           { v: "sin", t: "Sin responsable" },
