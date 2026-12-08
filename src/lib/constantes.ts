@@ -31,13 +31,26 @@ export const DIAS_ALERTA = 3;
 /** Una tarea pendiente se marca «Nueva» (insignia, no estado) durante estos días desde su ingreso. */
 export const DIAS_NUEVA = 3;
 
-export const BARRIOS_INICIALES = [
-  { codigo: "LH", nombre: "Lo Hermida", alias: ["LO HERMIDA"], color: "#2563eb" },
-  { codigo: "SL", nombre: "San Luis", alias: ["SAN LUIS"], color: "#16a34a" },
-  { codigo: "LF", nombre: "La Faena", alias: ["LA FAENA", "FAENA"], color: "#ea580c" },
-  { codigo: "PA", nombre: "Peñalolén Alto", alias: ["PEÑALOLEN ALTO", "PEÑALOLÉN ALTO"], color: "#9333ea" },
-  { codigo: "PN", nombre: "Peñalolén Norte", alias: ["PEÑALOLEN NORTE", "PEÑALOLÉN NORTE"], color: "#db2777" },
+/**
+ * Macrosectores: la gran categoría de las tareas (mezcla lugar y tipo de tarea).
+ * Los alias permiten reconocer las siglas del Excel (columna «Revisar» y «Sector» de la mesa).
+ * PN se asume = Peñalolén Alto Norte (sin confirmar). PA (Peñalolén Alto) es ambiguo entre
+ * Norte y Sur, por eso no se asigna a ninguno.
+ */
+export const MACROSECTORES = [
+  { codigo: "SL", nombre: "San Luis", alias: ["SAN LUIS"], color: "#16a34a", orden: 1 },
+  { codigo: "LH", nombre: "Lo Hermida", alias: ["LO HERMIDA"], color: "#2563eb", orden: 2 },
+  { codigo: "LF", nombre: "La Faena", alias: ["LA FAENA", "FAENA"], color: "#ea580c", orden: 3 },
+  { codigo: "PAN", nombre: "Peñalolén Alto Norte", alias: ["PN", "PEÑALOLEN NORTE", "PEÑALOLÉN NORTE", "PEÑALOLEN ALTO NORTE", "PAN"], color: "#db2777", orden: 4 },
+  { codigo: "PNU", nombre: "Peñalolén Nuevo", alias: ["PEÑALOLEN NUEVO", "PEÑALOLÉN NUEVO"], color: "#0891b2", orden: 5 },
+  { codigo: "PAS", nombre: "Peñalolén Alto Sur", alias: ["PEÑALOLEN ALTO SUR", "PAS"], color: "#9333ea", orden: 6 },
+  { codigo: "PHLH", nombre: "Plan Habitar Lo Hermida", alias: ["PLAN HABITAR", "PLAN HABITAR LO HERMIDA", "PHLH"], color: "#0d9488", orden: 7 },
+  { codigo: "ADM", nombre: "Administrativo", alias: ["ADMINISTRATIVO", "ADMINISTRATIVA"], color: "#64748b", orden: 8 },
+  { codigo: "POL", nombre: "Político", alias: ["POLITICO", "POLÍTICO", "POLITICA", "POLÍTICA"], color: "#b45309", orden: 9 },
 ];
+
+/** Siglas antiguas que ya no corresponden a un macrosector: el Excel las ignora (no son contrapartes). */
+export const SIGLAS_SIN_MACROSECTOR = ["PA", "PEÑALOLEN ALTO", "PEÑALOLÉN ALTO"];
 
 export const TIPOS_INICIALES = [
   { nombre: "GESCOM", color: "#2563eb" },

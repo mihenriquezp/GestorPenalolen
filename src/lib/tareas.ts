@@ -23,7 +23,7 @@ export const ORDENES = [
   { valor: "importancia", etiqueta: "Importancia" },
   { valor: "estado", etiqueta: "Estado" },
   { valor: "tema", etiqueta: "Tema" },
-  { valor: "barrio", etiqueta: "Barrio" },
+  { valor: "barrio", etiqueta: "Macrosector" },
   { valor: "etiqueta", etiqueta: "Etiqueta" },
   { valor: "ingreso", etiqueta: "Más recientes" },
 ];
@@ -73,7 +73,7 @@ function ordenSql(orden: string | undefined): SQL[] {
     case "tema":
       return [sql`lower(${tareas.tema}) ASC NULLS LAST`, ...plazo];
     case "barrio":
-      return [sql`${barrios.nombre} ASC NULLS LAST`, ...plazo];
+      return [sql`${barrios.orden} ASC NULLS LAST`, sql`${barrios.nombre} ASC`, ...plazo];
     case "tipo":
       return [sql`${tiposTarea.nombre} ASC NULLS LAST`, ...plazo];
     case "etiqueta":
@@ -142,7 +142,7 @@ export async function contarTareas(f: Filtros, usuarioId?: number) {
 /** Opciones para los filtros y formularios. */
 export async function catalogos() {
   const [bs, ts, us, es] = await Promise.all([
-    db.select().from(barrios).orderBy(asc(barrios.nombre)),
+    db.select().from(barrios).orderBy(asc(barrios.orden), asc(barrios.nombre)),
     db.select().from(tiposTarea).orderBy(asc(tiposTarea.id)),
     db
       .select({ id: usuarios.id, nombre: usuarios.nombre, estado: usuarios.estado })

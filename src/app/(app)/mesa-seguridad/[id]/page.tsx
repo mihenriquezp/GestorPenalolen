@@ -16,7 +16,7 @@ export default async function EditarTemaMesa({ params }: { params: Promise<{ id:
   if (!Number.isInteger(id)) notFound();
   const [[t], bs] = await Promise.all([
     db.select().from(mesaSeguridad).where(eq(mesaSeguridad.id, id)),
-    db.select({ id: barrios.id, nombre: barrios.nombre }).from(barrios).orderBy(asc(barrios.nombre)),
+    db.select({ id: barrios.id, nombre: barrios.nombre }).from(barrios).orderBy(asc(barrios.orden), asc(barrios.nombre)),
   ]);
   if (!t) notFound();
   const puedeBorrar = u.rol === "administrador" || t.creadoPorId === u.id;

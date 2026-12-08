@@ -64,7 +64,7 @@ export default async function PaginaMesaSeguridad({ searchParams }: { searchPara
       .leftJoin(barrios, eq(barrios.id, mesaSeguridad.barrioId))
       .where(condiciones.length ? and(...condiciones) : undefined)
       .orderBy(...orden),
-    db.select({ codigo: barrios.codigo, nombre: barrios.nombre }).from(barrios).orderBy(asc(barrios.nombre)),
+    db.select({ codigo: barrios.codigo, nombre: barrios.nombre }).from(barrios).orderBy(asc(barrios.orden), asc(barrios.nombre)),
   ]);
 
   const cerrado = (e: string) => (ESTADOS_CERRADOS as string[]).includes(e);

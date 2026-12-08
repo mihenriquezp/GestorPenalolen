@@ -1,7 +1,7 @@
 /**
  * Se ejecuta en cada despliegue (antes de `next build`):
  * 1. Aplica las migraciones pendientes de la base de datos.
- * 2. Crea los barrios y tipos de tarea iniciales si no existen.
+ * 2. Crea los macrosectores y tipos de tarea iniciales si no existen.
  * 3. Crea el primer administrador (ADMIN_EMAIL / ADMIN_PASSWORD) si no hay ninguno.
  */
 import "dotenv/config";
@@ -11,7 +11,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import * as schema from "../src/db/schema";
-import { BARRIOS_INICIALES, TIPOS_INICIALES } from "../src/lib/constantes";
+import { MACROSECTORES, TIPOS_INICIALES } from "../src/lib/constantes";
 import { normalizarEmail } from "../src/lib/correo-dominio";
 
 async function main() {
@@ -26,7 +26,7 @@ async function main() {
   console.log("→ Aplicando migraciones…");
   await migrate(db, { migrationsFolder: "drizzle" });
 
-  for (const b of BARRIOS_INICIALES) {
+  for (const b of MACROSECTORES) {
     await db.insert(schema.barrios).values(b).onConflictDoNothing({ target: schema.barrios.codigo });
   }
   for (const t of TIPOS_INICIALES) {

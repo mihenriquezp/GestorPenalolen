@@ -20,7 +20,7 @@ export const PASOS_TOUR: PasoTour[] = [
   {
     titulo: "¡Bienvenida y bienvenido! 👋",
     texto: [
-      "Este es el Gestor Territorial: aquí el equipo registra y sigue las tareas de cada barrio.",
+      "Este es el Gestor Territorial: aquí el equipo registra y sigue las tareas de cada macrosector.",
       "Te mostramos lo principal en un par de minutos. Puedes salir cuando quieras con «Cerrar» o la tecla Esc.",
     ],
   },
@@ -36,7 +36,7 @@ export const PASOS_TOUR: PasoTour[] = [
   {
     titulo: "Crear una tarea",
     texto: [
-      "Con este botón registras una tarea nueva: título, barrio, importancia (alta, media o baja), responsable y contraparte.",
+      "Con este botón registras una tarea nueva: título, macrosector, importancia (alta, media o baja), responsable y contraparte.",
       "La fecha de término la define la persona responsable. Si no la cambias, queda en 15 días.",
     ],
     ruta: "/",
@@ -45,7 +45,7 @@ export const PASOS_TOUR: PasoTour[] = [
   {
     titulo: "Buscar, filtrar y ordenar",
     texto: [
-      "En «Tareas» está el listado completo. Usa el buscador y los filtros (estado, barrio, responsable, plazo…) para encontrar lo que necesitas.",
+      "En «Tareas» está el listado completo. Usa el buscador y los filtros (estado, macrosector, responsable, plazo…) para encontrar lo que necesitas.",
       "En «Ordenar por» eliges si ver primero lo que vence antes, lo más importante o lo más reciente.",
     ],
     ruta: "/tareas",
@@ -68,9 +68,9 @@ export const PASOS_TOUR: PasoTour[] = [
     ],
   },
   {
-    titulo: "Vista por barrio",
-    texto: ["Aquí ves cómo va la gestión en cada sector de la comuna, y al entrar a un barrio, todas sus tareas."],
-    objetivo: "nav-/barrios",
+    titulo: "Vista por macrosector",
+    texto: ["Los macrosectores son la gran categoría de las tareas: territorios (San Luis, Lo Hermida, La Faena…) y temas como Administrativo o Político. Aquí ves cómo va cada uno y, al entrar, todas sus tareas."],
+    objetivo: "nav-/macrosectores",
     enMenu: true,
   },
   {
@@ -83,7 +83,7 @@ export const PASOS_TOUR: PasoTour[] = [
     titulo: "Calendario e indicadores",
     texto: [
       "«Calendario» muestra las tareas según su fecha de término.",
-      "«Indicadores» resume cuántas tareas entran y salen, y el desempeño por tema y barrio.",
+      "«Indicadores» resume cuántas tareas entran y salen, y el desempeño por tema y macrosector.",
     ],
     objetivo: "nav-/calendario",
   },

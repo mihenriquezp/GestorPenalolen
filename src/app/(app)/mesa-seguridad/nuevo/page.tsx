@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function NuevoTemaMesa() {
   await requerirUsuario();
-  const bs = await db.select({ id: barrios.id, nombre: barrios.nombre }).from(barrios).orderBy(asc(barrios.nombre));
+  const bs = await db.select({ id: barrios.id, nombre: barrios.nombre }).from(barrios).orderBy(asc(barrios.orden), asc(barrios.nombre));
   return (
     <div className="mx-auto max-w-3xl">
       <Encabezado titulo="Nuevo tema · Mesa de seguridad" />

@@ -28,8 +28,8 @@ export default async function Barrio({ params, searchParams }: { params: Promise
     .map((t) => ({ id: t.id, titulo: t.titulo, lat: t.lat!, lng: t.lng!, color: COLOR_SEMAFORO[semaforo(t)], detalle: t.direccion ?? "" }));
   return (
     <>
-      <div className="mb-2 text-sm"><Link href="/barrios" className="enlace">← Todos los barrios</Link></div>
-      <Encabezado titulo={b?.nombre ?? "Sin barrio / toda la comuna"} bajada={`${filas.length} tarea(s)`}>
+      <div className="mb-2 text-sm"><Link href="/macrosectores" className="enlace">← Todos los macrosectores</Link></div>
+      <Encabezado titulo={b?.nombre ?? "Sin macrosector"} bajada={`${filas.length} tarea(s)`}>
         <Link href="/tareas/nueva" className="btn-nueva">+ Nueva tarea</Link>
       </Encabezado>
       {(b?.geometria || puntos.length > 0) && (

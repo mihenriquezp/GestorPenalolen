@@ -18,34 +18,34 @@ export default async function Barrios() {
   await requerirUsuario();
   const [conteos, kpis] = await Promise.all([
     db.execute(sql`
-      SELECT coalesce(b.codigo,'sin') AS codigo, coalesce(b.nombre,'Sin barrio / toda la comuna') AS nombre, coalesce(b.color,'#64748b') AS color,
+      SELECT coalesce(b.codigo,'sin') AS codigo, coalesce(b.nombre,'Sin macrosector') AS nombre, coalesce(b.color,'#64748b') AS color, coalesce(b.orden, 1000) AS orden,
         t.estado::text AS estado, count(t.id)::int AS n,
         count(t.id) FILTER (WHERE t.fecha_termino < ${hoy()} AND t.estado NOT IN ('resuelto','fallido','descartado'))::int AS vencidas
       FROM barrios b FULL OUTER JOIN tareas t ON t.barrio_id = b.id AND t.padre_id IS NULL
       WHERE t.id IS NULL OR t.padre_id IS NULL
-      GROUP BY 1,2,3,4`),
+      GROUP BY 1,2,3,4,5`),
     indicadoresPor("barrio", {}),
   ]);
-  const porBarrio = new Map<string, { nombre: string; color: string; estados: Record<string, number>; vencidas: number }>();
-  for (const r of conteos as unknown as { codigo: string; nombre: string; color: string; estado: string | null; n: number; vencidas: number }[]) {
-    const b = porBarrio.get(r.codigo) ?? { nombre: r.nombre, color: r.color, estados: {}, vencidas: 0 };
+  const porBarrio = new Map<string, { nombre: string; color: string; orden: number; estados: Record<string, number>; vencidas: number }>();
+  for (const r of conteos as unknown as { codigo: string; nombre: string; color: string; orden: number; estado: string | null; n: number; vencidas: number }[]) {
+    const b = porBarrio.get(r.codigo) ?? { nombre: r.nombre, color: r.color, orden: Number(r.orden), estados: {}, vencidas: 0 };
     if (r.estado) b.estados[r.estado] = Number(r.n);
     b.vencidas += Number(r.vencidas);
     porBarrio.set(r.codigo, b);
   }
   const kpi = new Map(kpis.map((k) => [k.clave === "—" ? "sin" : k.clave, k]));
-  const lista = [...porBarrio.entries()].sort((a, b) => (a[0] === "sin" ? 1 : b[0] === "sin" ? -1 : a[1].nombre.localeCompare(b[1].nombre)));
+  const lista = [...porBarrio.entries()].sort((a, b) => a[1].orden - b[1].orden || a[1].nombre.localeCompare(b[1].nombre));
 
   return (
     <>
-      <Encabezado titulo="Vista por barrio" bajada="Estado de la gestión en cada sector de la comuna." />
+      <Encabezado titulo="Vista por macrosector" bajada="Estado de la gestión en cada macrosector (territorios y temas transversales)." />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {lista.map(([codigo, b]) => {
           const abiertas = ESTADOS.filter((e) => !e.cerrado).reduce((s, e) => s + (b.estados[e.valor] ?? 0), 0);
           const cerradas = ESTADOS.filter((e) => e.cerrado).reduce((s, e) => s + (b.estados[e.valor] ?? 0), 0);
           const k = kpi.get(codigo);
           return (
-            <Link key={codigo} href={`/barrios/${codigo}`} className="tarjeta block p-4 hover:ring-2 hover:ring-marca-100">
+            <Link key={codigo} href={`/macrosectores/${codigo}`} className="tarjeta block p-4 hover:ring-2 hover:ring-marca-100">
               <div className="mb-3 flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full" style={{ background: b.color }} />
                 <h2 className="font-semibold">{b.nombre}</h2>

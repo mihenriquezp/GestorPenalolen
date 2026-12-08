@@ -8,7 +8,7 @@ import ExcelJS from "exceljs";
 import { and, eq, inArray, like, notInArray, notLike } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
-import { PLAZO_DEFECTO_DIAS } from "./constantes";
+import { PLAZO_DEFECTO_DIAS, SIGLAS_SIN_MACROSECTOR } from "./constantes";
 import { importarMesaSeguridad, type ResultadoMesa } from "./importar-mesa";
 
 type DB = PostgresJsDatabase<typeof schema>;
@@ -133,7 +133,7 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
       const n = normal(p);
       const b = barrios.find((b) => normal(b.codigo) === n || normal(b.nombre) === n || b.alias.some((a) => normal(a) === n));
       if (b && !barrioId) barrioId = b.id;
-      else if (!b && !["TODOS", "TODAS"].includes(n)) resto.push(p);
+      else if (!b && !["TODOS", "TODAS", ...SIGLAS_SIN_MACROSECTOR.map(normal)].includes(n)) resto.push(p);
     }
     return { barrioId, resto };
   }

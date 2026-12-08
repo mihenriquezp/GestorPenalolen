@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4mb" },
   },
   serverExternalPackages: ["exceljs"],
+  // «Barrios» pasó a llamarse «Macrosectores»: los enlaces antiguos siguen funcionando.
+  async redirects() {
+    return [
+      { source: "/barrios", destination: "/macrosectores", permanent: true },
+      { source: "/barrios/:codigo", destination: "/macrosectores/:codigo", permanent: true },
+      { source: "/admin/barrios", destination: "/admin/macrosectores", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

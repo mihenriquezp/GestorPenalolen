@@ -106,7 +106,7 @@ export async function guardarTarea(_: EstadoForm, fd: FormData): Promise<EstadoF
       ["Estado", infoEstado(antes.estado).etiqueta, infoEstado(datos.estado).etiqueta],
       ["Importancia", infoImportancia(antes.importancia).etiqueta, infoImportancia(datos.importancia).etiqueta],
       ["Tarea nudo", antes.esNudo ? "Sí" : "No", datos.esNudo ? "Sí" : "No"],
-      ["Barrio", await nombreDe("barrio", antes.barrioId), await nombreDe("barrio", datos.barrioId)],
+      ["Macrosector", await nombreDe("barrio", antes.barrioId), await nombreDe("barrio", datos.barrioId)],
       ["Tipo", await nombreDe("tipo", antes.tipoId), await nombreDe("tipo", datos.tipoId)],
       ["Responsable", await nombreDe("usuario", antes.responsableId), await nombreDe("usuario", datos.responsableId)],
       ["Dirección", antes.direccion, datos.direccion],

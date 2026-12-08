@@ -15,7 +15,7 @@ export default async function Importar() {
       <div className="tarjeta mb-4 space-y-2 p-4 text-sm text-slate-700">
         <p>
           Solo se lee la <strong>primera hoja</strong> del Excel (Tareas GESCOM), con las columnas: casilla de finalizada (primera columna),
-          Estado, Tema, Tarea, Revisar (barrio), Descripción, Fecha de Vencimiento y Gestor a cargo. La hoja <strong>Mesa de seguridad</strong> se
+          Estado, Tema, Tarea, Revisar (sigla del macrosector: LH, SL, PN…), Descripción, Fecha de Vencimiento y Gestor a cargo. La hoja <strong>Mesa de seguridad</strong> se
           carga aparte, en su propia sección (no como tareas). DIDECO, Task y las demás hojas no se importan.
         </p>
         <p className="text-slate-500">

@@ -80,6 +80,14 @@ export function FormularioTarea({
           <label className="etiqueta-campo">Tema</label>
           <input name="tema" defaultValue={tarea?.tema ?? padre?.tema ?? ""} className="campo" placeholder="p. ej. Comodato Galvarino" />
         </div>
+        {/* Macrosector: la gran categoría de la tarea (lugar o tipo), por eso va junto al tema. */}
+        <div>
+          <label className="etiqueta-campo">Macrosector</label>
+          <select name="barrioId" defaultValue={tarea?.barrioId ?? padre?.barrioId ?? ""} className="campo">
+            <option value="">Sin macrosector</option>
+            {catalogo.barrios.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
+          </select>
+        </div>
         {/* Todas las tareas son GESCOM: el tipo ya no se muestra, pero se conserva el valor guardado. */}
         <input type="hidden" name="tipoId" value={tarea?.tipoId ?? padre?.tipoId ?? catalogo.tipos[0]?.id ?? ""} />
         <div className="md:col-span-2">
@@ -176,13 +184,6 @@ export function FormularioTarea({
 
       <section className="tarjeta grid gap-4 p-4 md:grid-cols-2">
         <h3 className="font-semibold md:col-span-2">Ubicación</h3>
-        <div>
-          <label className="etiqueta-campo">Barrio</label>
-          <select name="barrioId" defaultValue={tarea?.barrioId ?? padre?.barrioId ?? ""} className="campo">
-            <option value="">Sin barrio / toda la comuna</option>
-            {catalogo.barrios.map((b) => <option key={b.id} value={b.id}>{b.nombre} ({b.codigo})</option>)}
-          </select>
-        </div>
         <div>
           <label className="etiqueta-campo">Dirección o referencia</label>
           <input name="direccion" defaultValue={tarea?.direccion ?? ""} className="campo" placeholder="p. ej. Las Perdices 7275" />
