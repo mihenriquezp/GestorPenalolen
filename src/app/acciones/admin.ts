@@ -12,7 +12,7 @@ import { enviarCorreo, plantillaEnlace } from "@/lib/email";
 import { asignarBarriosPorPunto, extraerPoligonos } from "@/lib/geo";
 import { importarExcel, type ResultadoImportacion } from "@/lib/importar-excel";
 import { crearToken } from "@/lib/tokens";
-import { ErrorUnion, juntarAlias, unirPersonas as unirEnBase } from "@/lib/unir-personas";
+import { consolidarContrapartes, ErrorUnion, juntarAlias, unirPersonas as unirEnBase } from "@/lib/unir-personas";
 import type { EstadoForm } from "./auth";
 
 const t = (fd: FormData, k: string) => {
@@ -61,7 +61,10 @@ export async function actualizarUsuario(fd: FormData) {
   if (accion === "renombrar") {
     const nombre = t(fd, "nombre");
     const alias = juntarAlias(nombre ?? "", (t(fd, "alias") ?? "").split(","));
-    if (nombre) await db.update(usuarios).set({ nombre, cargo: t(fd, "cargo"), alias }).where(eq(usuarios.id, id));
+    if (nombre) {
+      await db.update(usuarios).set({ nombre, cargo: t(fd, "cargo"), alias }).where(eq(usuarios.id, id));
+      await consolidarContrapartes(db, { nombre, alias });
+    }
   }
   if (accion === "eliminar") {
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(tareas).where(eq(tareas.responsableId, id));
@@ -224,7 +227,7 @@ export async function unirPersonas(_: EstadoForm, fd: FormData): Promise<EstadoF
     const r = await unirEnBase(db, principalId, otros, yo.id);
     revalidatePath("/", "layout");
     return {
-      ok: `Listo: ${r.unidas.join(", ")} ahora es ${r.principal}. Se pasaron ${r.tareas} tarea(s). Al importar el Excel, esos nombres se reconocerán como ${r.principal}.`,
+      ok: `Listo: ${r.unidas.join(", ")} ahora es ${r.principal}. Se pasaron ${r.tareas} tarea(s)${r.contrapartes ? ` y se quitaron ${r.contrapartes} contraparte(s) repetida(s)` : ""}. Al importar el Excel, esos nombres se reconocerán como ${r.principal}.`,
     };
   } catch (e) {
     if (e instanceof ErrorUnion) return { error: e.message };

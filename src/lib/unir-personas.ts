@@ -6,7 +6,7 @@
  */
 import { and, eq, inArray } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
-import * as schema from "@/db/schema";
+import * as schema from "../db/schema";
 
 type DB = PostgresJsDatabase<typeof schema>;
 
@@ -36,7 +36,7 @@ export function juntarAlias(principal: string, ...listas: string[][]): string[] 
   return r;
 }
 
-export type ResultadoUnion = { principal: string; unidas: string[]; tareas: number };
+export type ResultadoUnion = { principal: string; unidas: string[]; tareas: number; contrapartes: number };
 
 export async function unirPersonas(db: DB, principalId: number, otrosIds: number[], autorId: number | null): Promise<ResultadoUnion> {
   const ids = [...new Set(otrosIds)].filter((id) => id !== principalId);
@@ -101,8 +101,63 @@ export async function unirPersonas(db: DB, principalId: number, otrosIds: number
       })
       .where(eq(schema.usuarios.id, principalId));
 
-    return { principal: principal.nombre, unidas: otros.map((o) => o.nombre), tareas: tareas.length };
+    // Los nombres también pudieron entrar como contrapartes «Interno» (columna «Revisar» del Excel): se dejan en una sola.
+    const contrapartes = await consolidarContrapartes(tx as unknown as DB, { nombre: principal.nombre, alias });
+
+    return { principal: principal.nombre, unidas: otros.map((o) => o.nombre), tareas: tareas.length, contrapartes };
   });
+}
+
+/**
+ * Deja una sola contraparte para una persona del equipo: toda contraparte cuyo nombre (o área, si no tiene nombre)
+ * sea el nombre o uno de los «otros nombres» de la persona se junta en una «Interno · <nombre principal>».
+ * Devuelve cuántas contrapartes duplicadas se eliminaron.
+ */
+export async function consolidarContrapartes(db: DB, persona: { nombre: string; alias: string[] }): Promise<number> {
+  const claves = new Set([persona.nombre, ...persona.alias].map(normalNombre).filter(Boolean));
+  if (claves.size < 2) return 0;
+  const todas = await db.select().from(schema.contrapartes);
+  const iguales = todas.filter((c) => claves.has(normalNombre(c.nombre ?? c.area)));
+  if (!iguales.length) return 0;
+  // Se conserva la que ya tiene el nombre principal (preferentemente «Interno»); si no hay, la primera.
+  const n = normalNombre(persona.nombre);
+  const ordenadas = [...iguales].sort(
+    (a, b) =>
+      Number(normalNombre(b.nombre ?? b.area) === n) - Number(normalNombre(a.nombre ?? a.area) === n) ||
+      Number(b.area === "Interno") - Number(a.area === "Interno") ||
+      a.id - b.id,
+  );
+  const [queda, ...sobran] = ordenadas;
+  await db
+    .update(schema.contrapartes)
+    .set({
+      area: "Interno",
+      nombre: persona.nombre,
+      contacto: queda.contacto ?? sobran.find((c) => c.contacto)?.contacto ?? null,
+      notas: queda.notas ?? sobran.find((c) => c.notas)?.notas ?? null,
+    })
+    .where(eq(schema.contrapartes.id, queda.id));
+  if (!sobran.length) return 0;
+  const ids = sobran.map((c) => c.id);
+  // Pasa los vínculos con tareas a la que queda (sin repetir) y borra las demás.
+  const vinculos = await db.select().from(schema.tareaContrapartes).where(inArray(schema.tareaContrapartes.contraparteId, ids));
+  if (vinculos.length) {
+    await db
+      .insert(schema.tareaContrapartes)
+      .values(vinculos.map((v) => ({ tareaId: v.tareaId, contraparteId: queda.id, rol: v.rol })))
+      .onConflictDoNothing();
+  }
+  await db.delete(schema.contrapartes).where(inArray(schema.contrapartes.id, ids));
+  return ids.length;
+}
+
+/** Aplica `consolidarContrapartes` a todas las personas con «otros nombres» (p. ej. tras unirlas antes de este arreglo). */
+export async function consolidarTodasLasContrapartes(db: DB): Promise<number> {
+  let total = 0;
+  for (const u of await db.select({ nombre: schema.usuarios.nombre, alias: schema.usuarios.alias }).from(schema.usuarios)) {
+    if (u.alias.length) total += await consolidarContrapartes(db, u);
+  }
+  return total;
 }
 
 /**

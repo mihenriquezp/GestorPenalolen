@@ -13,6 +13,7 @@ import postgres from "postgres";
 import * as schema from "../src/db/schema";
 import { MACROSECTORES, TIPOS_INICIALES } from "../src/lib/constantes";
 import { normalizarEmail } from "../src/lib/correo-dominio";
+import { consolidarTodasLasContrapartes } from "../src/lib/unir-personas";
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -54,6 +55,9 @@ async function main() {
       console.warn("⚠ No hay administradores. Define ADMIN_EMAIL y ADMIN_PASSWORD y vuelve a desplegar.");
     }
   }
+  // Personas ya unidas: sus nombres repetidos en Contrapartes («Interno · Santi», etc.) quedan en uno solo.
+  const quitadas = await consolidarTodasLasContrapartes(db);
+  if (quitadas) console.log(`✓ ${quitadas} contraparte(s) repetida(s) de personas unidas`);
   console.log("✓ Base de datos lista");
   await cliente.end();
 }
