@@ -7,7 +7,7 @@ import { hoy, sumarDias } from "./fechas";
 
 export type Filtros = {
   q?: string;
-  estado?: string; // un estado, o "abiertas" | "cerradas" | "todas"
+  estado?: string; // un estado, o "abiertas" | "cerradas" | "todas" (vacío: abiertas, o todas si hay búsqueda)
   importancia?: string;
   barrio?: string; // código
   tipo?: string; // id
@@ -39,7 +39,8 @@ export function condicionesFiltros(f: Filtros, usuarioId?: number): SQL[] {
     const p = `%${f.q}%`;
     c.push(or(ilike(tareas.titulo, p), ilike(tareas.tema, p), ilike(tareas.descripcion, p), ilike(tareas.direccion, p))!);
   }
-  const est = f.estado || "abiertas";
+  // Al buscar por texto, sin estado elegido, se incluyen también las tareas cerradas.
+  const est = f.estado || (f.q ? "todas" : "abiertas");
   if (est === "abiertas") c.push(inArray(tareas.estado, ESTADOS_ABIERTOS));
   else if (est === "cerradas") c.push(inArray(tareas.estado, ESTADOS_CERRADOS));
   else if (est !== "todas") c.push(eq(tareas.estado, est as never));
