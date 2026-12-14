@@ -62,11 +62,12 @@ export function BarraFiltros({
           "estado",
           "Estado",
           [
+            { v: "abiertas", t: "Solo abiertas" },
             { v: "cerradas", t: "Solo cerradas" },
             { v: "todas", t: "Todas (abiertas y cerradas)" },
             ...ESTADOS.map((e) => ({ v: e.valor, t: e.etiqueta })),
           ],
-          "Abiertas",
+          val("q") ? "Todas (al buscar)" : "Abiertas",
         )}
         {sel("plazo", "Plazo", [
           { v: "vencidas", t: "Vencidas" },
