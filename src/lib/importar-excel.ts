@@ -144,6 +144,9 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
   const todosUsuarios = await db.select().from(schema.usuarios);
   for (const u of todosUsuarios) for (const a of u.alias) if (normal(a)) cacheUsuarios.set(normal(a), u.id);
   for (const u of todosUsuarios) cacheUsuarios.set(normal(u.nombre), u.id);
+  // Persona del equipo con «otros nombres» → su nombre principal (para no repetirla en Contrapartes).
+  const nombrePrincipal = new Map<string, string>();
+  for (const u of todosUsuarios) if (u.alias.length) for (const n of [u.nombre, ...u.alias]) nombrePrincipal.set(normal(n), u.nombre);
   async function usuarioPorNombre(nombre: string | null): Promise<number | null> {
     if (!nombre) return null;
     const limpio = nombre.split("/")[0].trim();
@@ -159,6 +162,11 @@ export async function importarExcel(db: DB, contenido: ArrayBuffer | Buffer, opc
   const cacheCp = new Map<string, number>();
   for (const c of await db.select().from(schema.contrapartes)) cacheCp.set(normal(c.area + "|" + (c.nombre ?? "")), c.id);
   async function contraparte(area: string, nombre: string | null = null): Promise<number> {
+    const persona = nombrePrincipal.get(normal(nombre ?? area));
+    if (persona) {
+      area = "Interno";
+      nombre = persona;
+    }
     const k = normal(area + "|" + (nombre ?? ""));
     if (cacheCp.has(k)) return cacheCp.get(k)!;
     const [c] = await db.insert(schema.contrapartes).values({ area, nombre }).returning();
